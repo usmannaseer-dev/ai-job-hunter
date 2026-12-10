@@ -1,0 +1,24 @@
+{
+  "name": "gemini-ai-platform",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm.cmd run dev --workspace=server\" \"npm.cmd run dev --workspace=client\"",
+    "lint": "eslint --no-error-on-unmatched-pattern \"client/src/**/*.{ts,tsx}\" \"server/src/**/*.ts\" \"server/tests/**/*.ts\"",
+    "typecheck": "npm.cmd run typecheck --workspace=server && npm.cmd run typecheck --workspace=client",
+    "test": "npm.cmd run test --workspace=server && npm.cmd run test --workspace=client"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.24.0",
+    "concurrently": "^9.1.2",
+    "eslint": "^9.24.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.19",
+    "globals": "^16.0.0",
+    "prettier": "^3.5.3",
+    "typescript-eslint": "^8.29.0"
+  }
+}

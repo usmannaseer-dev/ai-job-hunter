@@ -1,0 +1,47 @@
+name: Daily Job Scan (06:00 PKT)
+
+on:
+  schedule:
+    # 06:00 PKT (UTC+5) = 01:00 UTC daily
+    - cron: "0 1 * * *"
+  workflow_dispatch:
+
+jobs:
+  daily-scan:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Wake Render free backend & trigger daily scan
+        env:
+          API_URL: ${{ secrets.API_URL }}
+          SCAN_SECRET: ${{ secrets.SCAN_SECRET }}
+        run: |
+          if [ -z "$API_URL" ] || [ -z "$SCAN_SECRET" ]; then
+            echo "Set API_URL (e.g. https://your-api.onrender.com) and SCAN_SECRET in GitHub Actions Secrets."
+            exit 0
+          fi
+
+          BASE_URL="${API_URL%/}"
+          echo "Waking Render free backend at $BASE_URL/api/health ..."
+
+          READY=0
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --max-time 10 "$BASE_URL/api/health" > /dev/null; then
+              echo "Backend is awake on attempt $attempt."
+              READY=1
+              break
+            fi
+            echo "Attempt $attempt/12: backend still waking up, retrying in 10s..."
+            sleep 10
+          done
+
+          if [ "$READY" -ne 1 ]; then
+            echo "Backend did not wake up within 120s."
+            exit 1
+          fi
+
+          echo "Triggering daily job scan..."
+          curl --fail --silent --show-error -X POST \
+            -H "x-scan-secret: $SCAN_SECRET" \
+            "$BASE_URL/api/scan/run"
+          echo ""

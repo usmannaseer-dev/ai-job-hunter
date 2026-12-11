@@ -1,57 +1,51 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { api } from "@/lib/api";
-import type { AuthUser } from "@/types/auth";
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+import { apiFetch } from "@/lib/api";
+import type { UserProfile } from "@/types";
 
 export function useAuth() {
-  const queryClient = useQueryClient();
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
-  const meQuery = useQuery<AuthUser | null>({
-    queryKey: ["auth", "me"],
-    queryFn: async () => {
-      try {
-        const res = await api.get<{ user: AuthUser }>("/auth/me");
-        return res.data.user;
-      } catch {
-        return null;
-      }
-    },
-  });
+  const refresh = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const data = await apiFetch<{ user: UserProfile }>("/auth/me");
+      setUser(data.user);
+    } catch {
+      setUser(null);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
 
-  const loginMutation = useMutation({
-    mutationFn: async (input: { email: string; password: string }) => {
-      const res = await api.post<{ user: AuthUser }>("/auth/login", input);
-      return res.data.user;
-    },
-    onSuccess: (user) => {
-      queryClient.setQueryData(["auth", "me"], user);
-    },
-  });
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
-  const registerMutation = useMutation({
-    mutationFn: async (input: { email: string; password: string; name: string }) => {
-      const res = await api.post<{ user: AuthUser }>("/auth/register", input);
-      return res.data.user;
-    },
-    onSuccess: (user) => {
-      queryClient.setQueryData(["auth", "me"], user);
-    },
-  });
-
-  const logoutMutation = useMutation({
-    mutationFn: async () => {
-      await api.post("/auth/logout");
-    },
-    onSuccess: () => {
-      queryClient.setQueryData(["auth", "me"], null);
-      queryClient.clear();
-    },
-  });
-
-  return {
-    user: meQuery.data ?? null,
-    isLoading: meQuery.isLoading,
-    login: loginMutation,
-    register: registerMutation,
-    logout: logoutMutation,
+  const login = async (email: string, password: string) => {
+    const data = await apiFetch<{ user: UserProfile }>("/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email, password }),
+    });
+    setUser(data.user);
+    return data.user;
   };
+
+  const register = async (name: string, email: string, password: string) => {
+    const data = await apiFetch<{ user: UserProfile }>("/auth/register", {
+      method: "POST",
+      body: JSON.stringify({ name, email, password }),
+    });
+    setUser(data.user);
+    return data.user;
+  };
+
+  const logout = async () => {
+    await apiFetch("/auth/logout", { method: "POST" });
+    setUser(null);
+  };
+
+  return { user, setUser, isLoading, refresh, login, register, logout };
 }

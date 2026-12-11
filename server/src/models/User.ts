@@ -1,15 +1,19 @@
 import mongoose, { Schema, type Document } from "mongoose";
-import type { PlanId } from "../config/pricing.js";
-
-export type UserRole = "user" | "admin";
 
 export interface IUser extends Document {
   email: string;
   passwordHash: string;
   name: string;
-  role: UserRole;
-  plan: PlanId;
-  isActive: boolean;
+  headline: string;
+  yearsExperience: number;
+  skills: string[];
+  targetRoles: string[];
+  minSalaryUsd: number;
+  remoteOnly: boolean;
+  resumeText: string;
+  resumeFileName?: string;
+  alertEmailEnabled: boolean;
+  alertMinScore: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -19,9 +23,22 @@ const userSchema = new Schema<IUser>(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true },
     name: { type: String, required: true, trim: true },
-    role: { type: String, enum: ["user", "admin"], default: "user", required: true },
-    plan: { type: String, enum: ["free", "starter", "pro"], default: "free", required: true },
-    isActive: { type: Boolean, default: true, required: true },
+    headline: { type: String, default: "Senior Software Engineer" },
+    yearsExperience: { type: Number, default: 5, min: 0 },
+    skills: {
+      type: [String],
+      default: ["React", "Next.js", "Node.js", "TypeScript", "MongoDB"],
+    },
+    targetRoles: {
+      type: [String],
+      default: ["Senior Software Engineer", "Full Stack Engineer", "Lead Frontend Engineer"],
+    },
+    minSalaryUsd: { type: Number, default: 100000, min: 0 },
+    remoteOnly: { type: Boolean, default: true },
+    resumeText: { type: String, default: "" },
+    resumeFileName: { type: String },
+    alertEmailEnabled: { type: Boolean, default: false },
+    alertMinScore: { type: Number, default: 75, min: 0, max: 100 },
   },
   { timestamps: true }
 );

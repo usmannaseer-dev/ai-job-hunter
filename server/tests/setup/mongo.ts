@@ -5,8 +5,7 @@ let mongoServer: MongoMemoryServer | null = null;
 
 export async function startMemoryMongo(): Promise<void> {
   mongoServer = await MongoMemoryServer.create();
-  const uri = mongoServer.getUri();
-  await mongoose.connect(uri);
+  await mongoose.connect(mongoServer.getUri());
 }
 
 export async function clearMemoryMongo(): Promise<void> {

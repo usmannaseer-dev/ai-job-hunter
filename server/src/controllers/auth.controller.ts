@@ -1,11 +1,12 @@
 import type { CookieOptions, Request, Response } from "express";
 import { env } from "../config/env.js";
-import { loginUser, registerUser } from "../services/auth.service.js";
+import { ensureDemoWorkspace } from "../scripts/seedDemo.js";
+import { loginUser, registerUser, signToken } from "../services/auth.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { HttpError } from "../utils/HttpError.js";
 import { toUserView } from "../views/user.view.js";
 
-function authCookieOptions(): CookieOptions {
+function cookieOptions(): CookieOptions {
   return {
     httpOnly: true,
     sameSite: "lax",
@@ -17,13 +18,13 @@ function authCookieOptions(): CookieOptions {
 
 export const register = asyncHandler(async (req: Request, res: Response) => {
   const { user, token } = await registerUser(req.body);
-  res.cookie("token", token, authCookieOptions());
+  res.cookie("token", token, cookieOptions());
   res.status(201).json({ user: toUserView(user) });
 });
 
 export const login = asyncHandler(async (req: Request, res: Response) => {
   const { user, token } = await loginUser(req.body);
-  res.cookie("token", token, authCookieOptions());
+  res.cookie("token", token, cookieOptions());
   res.json({ user: toUserView(user) });
 });
 
@@ -33,8 +34,13 @@ export const logout = asyncHandler(async (_req: Request, res: Response) => {
 });
 
 export const me = asyncHandler(async (req: Request, res: Response) => {
-  if (!req.user) {
-    throw new HttpError(401, "Authentication required");
-  }
+  if (!req.user) throw new HttpError(401, "Authentication required");
   res.json({ user: toUserView(req.user) });
+});
+
+export const demoLogin = asyncHandler(async (_req: Request, res: Response) => {
+  const user = await ensureDemoWorkspace();
+  const token = signToken(user);
+  res.cookie("token", token, cookieOptions());
+  res.json({ user: toUserView(user) });
 });

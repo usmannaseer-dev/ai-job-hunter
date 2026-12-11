@@ -1,56 +1,38 @@
 import type { Request, Response } from "express";
 import {
-  createChat,
-  deleteChat,
-  getChatWithMessages,
-  listChats,
-  streamChatReply,
-} from "../services/gemini/chat.service.js";
+  clearChatMessages,
+  listChatMessages,
+  streamCareerAdvice,
+} from "../services/chat.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { HttpError } from "../utils/HttpError.js";
-import { getParamString } from "../utils/params.js";
-import { toChatView, toMessageView } from "../views/chat.view.js";
 
-function writeSseEvent(res: Response, event: string, data: unknown): void {
+function writeSse(res: Response, event: string, data: unknown): void {
   res.write(`event: ${event}\n`);
   res.write(`data: ${JSON.stringify(data)}\n\n`);
 }
 
-export const list = asyncHandler(async (req: Request, res: Response) => {
+export const getMessages = asyncHandler(async (req: Request, res: Response) => {
   if (!req.user) throw new HttpError(401, "Authentication required");
-  const chats = await listChats(String(req.user._id));
-  res.json({ chats: chats.map(toChatView) });
-});
-
-export const create = asyncHandler(async (req: Request, res: Response) => {
-  if (!req.user) throw new HttpError(401, "Authentication required");
-  const chat = await createChat({
-    userId: String(req.user._id),
-    title: req.body.title,
-    useSearchGrounding: req.body.useSearchGrounding,
-  });
-  res.status(201).json({ chat: toChatView(chat) });
-});
-
-export const getOne = asyncHandler(async (req: Request, res: Response) => {
-  if (!req.user) throw new HttpError(401, "Authentication required");
-  const { chat, messages } = await getChatWithMessages(
-    String(req.user._id),
-    getParamString(req)
-  );
+  const messages = await listChatMessages(String(req.user._id));
   res.json({
-    chat: toChatView(chat),
-    messages: messages.map(toMessageView),
+    messages: messages.map((m) => ({
+      id: String(m._id),
+      role: m.role,
+      content: m.content,
+      jobId: m.jobId ? String(m.jobId) : null,
+      createdAt: m.createdAt,
+    })),
   });
 });
 
-export const remove = asyncHandler(async (req: Request, res: Response) => {
+export const clearMessages = asyncHandler(async (req: Request, res: Response) => {
   if (!req.user) throw new HttpError(401, "Authentication required");
-  await deleteChat(String(req.user._id), getParamString(req));
+  await clearChatMessages(String(req.user._id));
   res.json({ ok: true });
 });
 
-export const sendMessage = asyncHandler(async (req: Request, res: Response) => {
+export const streamMessage = asyncHandler(async (req: Request, res: Response) => {
   if (!req.user) throw new HttpError(401, "Authentication required");
 
   res.setHeader("Content-Type", "text/event-stream");
@@ -59,22 +41,22 @@ export const sendMessage = asyncHandler(async (req: Request, res: Response) => {
   res.flushHeaders();
 
   try {
-    const { userMessage, assistantMessage } = await streamChatReply({
-      userId: String(req.user._id),
-      chatId: getParamString(req),
+    const { userMessage, assistantMessage } = await streamCareerAdvice({
+      user: req.user,
       content: req.body.content,
-      useSearchGrounding: req.body.useSearchGrounding,
-      onChunk: (text) => writeSseEvent(res, "chunk", { text }),
-      onGrounding: (sources) => writeSseEvent(res, "grounding", { sources }),
+      jobId: req.body.jobId,
+      onChunk: (text) => writeSse(res, "chunk", { text }),
     });
-
-    writeSseEvent(res, "done", {
-      userMessage: toMessageView(userMessage),
-      assistantMessage: toMessageView(assistantMessage),
+    writeSse(res, "done", {
+      userMessage: { id: String(userMessage._id), role: userMessage.role, content: userMessage.content },
+      assistantMessage: {
+        id: String(assistantMessage._id),
+        role: assistantMessage.role,
+        content: assistantMessage.content,
+      },
     });
   } catch (err) {
-    const message = err instanceof Error ? err.message : "Streaming error";
-    writeSseEvent(res, "error", { error: message });
+    writeSse(res, "error", { error: err instanceof Error ? err.message : "Chat stream failed" });
   } finally {
     res.end();
   }

@@ -1,12 +1,12 @@
 import type { NextFunction, Request, Response } from "express";
 
-export type AsyncRouteHandler = (
+export type AsyncHandler = (
   req: Request,
   res: Response,
   next: NextFunction
 ) => Promise<void> | void;
 
-export function asyncHandler(fn: AsyncRouteHandler) {
+export function asyncHandler(fn: AsyncHandler) {
   return (req: Request, res: Response, next: NextFunction): void => {
     Promise.resolve(fn(req, res, next)).catch(next);
   };

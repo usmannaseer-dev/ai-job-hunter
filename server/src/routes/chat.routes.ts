@@ -1,23 +1,19 @@
 import { Router } from "express";
+import { z } from "zod";
 import * as chatController from "../controllers/chat.controller.js";
 import { authenticate } from "../middlewares/auth.js";
-import { requireCredits } from "../middlewares/requireCredits.js";
 import { validate } from "../middlewares/validate.js";
-import { createChatSchema, sendMessageSchema } from "../validators/chat.validator.js";
+
+const streamSchema = z.object({
+  content: z.string().trim().min(1).max(6000),
+  jobId: z.string().optional(),
+});
 
 const router = Router();
 
 router.use(authenticate);
-
-router.get("/", chatController.list);
-router.post("/", validate({ body: createChatSchema }), chatController.create);
-router.get("/:id", chatController.getOne);
-router.delete("/:id", chatController.remove);
-router.post(
-  "/:id/messages",
-  requireCredits("chat"),
-  validate({ body: sendMessageSchema }),
-  chatController.sendMessage
-);
+router.get("/messages", chatController.getMessages);
+router.delete("/messages", chatController.clearMessages);
+router.post("/stream", validate({ body: streamSchema }), chatController.streamMessage);
 
 export default router;

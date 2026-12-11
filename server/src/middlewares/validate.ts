@@ -1,6 +1,5 @@
 import type { NextFunction, Request, Response } from "express";
 import type { ZodSchema } from "zod";
-import { HttpError } from "../utils/HttpError.js";
 
 interface ValidationSchemas {
   body?: ZodSchema;
@@ -11,23 +10,11 @@ interface ValidationSchemas {
 export function validate(schemas: ValidationSchemas) {
   return (req: Request, _res: Response, next: NextFunction): void => {
     try {
-      if (schemas.body) {
-        req.body = schemas.body.parse(req.body);
-      }
-      if (schemas.query) {
-        const parsedQuery = schemas.query.parse(req.query);
-        Object.assign(req.query, parsedQuery);
-      }
-      if (schemas.params) {
-        const parsedParams = schemas.params.parse(req.params);
-        Object.assign(req.params, parsedParams);
-      }
+      if (schemas.body) req.body = schemas.body.parse(req.body);
+      if (schemas.query) Object.assign(req.query, schemas.query.parse(req.query));
+      if (schemas.params) Object.assign(req.params, schemas.params.parse(req.params));
       next();
     } catch (err) {
-      if (err instanceof HttpError) {
-        next(err);
-        return;
-      }
       next(err);
     }
   };

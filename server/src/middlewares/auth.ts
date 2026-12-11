@@ -5,11 +5,9 @@ import { HttpError } from "../utils/HttpError.js";
 
 function extractToken(req: Request): string | null {
   const cookieToken = req.cookies?.token as string | undefined;
-  if (cookieToken) {
-    return cookieToken;
-  }
+  if (cookieToken) return cookieToken;
   const authHeader = req.headers.authorization;
-  if (authHeader && authHeader.startsWith("Bearer ")) {
+  if (authHeader?.startsWith("Bearer ")) {
     return authHeader.slice("Bearer ".length).trim();
   }
   return null;
@@ -18,9 +16,7 @@ function extractToken(req: Request): string | null {
 export const authenticate = asyncHandler(
   async (req: Request, _res: Response, next: NextFunction) => {
     const token = extractToken(req);
-    if (!token) {
-      throw new HttpError(401, "Authentication required");
-    }
+    if (!token) throw new HttpError(401, "Authentication required");
     const payload = verifyToken(token);
     req.user = await getUserById(payload.sub);
     next();

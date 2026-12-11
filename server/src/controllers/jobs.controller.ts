@@ -1,0 +1,120 @@
+import type { Request, Response } from "express";
+import { Job } from "../models/Job.js";
+import { MatchScore } from "../models/MatchScore.js";
+import { importJobFromUrl } from "../services/jobImport.service.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import { HttpError } from "../utils/HttpError.js";
+import { getParamString } from "../utils/params.js";
+import { toJobView } from "../views/job.view.js";
+
+export const listJobs = asyncHandler(async (req: Request, res: Response) => {
+  const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
+  const source = typeof req.query.source === "string" ? req.query.source.trim() : "";
+  const tag = typeof req.query.tag === "string" ? req.query.tag.trim() : "";
+  const remoteRegion =
+    typeof req.query.remoteRegion === "string" ? req.query.remoteRegion.trim() : "";
+  const remote = req.query.remote === "true";
+  const minSalary = Number(req.query.minSalary ?? 0);
+  const page = Math.max(1, Number(req.query.page ?? 1));
+  const limit = Math.min(50, Math.max(1, Number(req.query.limit ?? 20)));
+
+  const filter: Record<string, unknown> = {};
+  if (q) {
+    filter.$or = [
+      { title: { $regex: q, $options: "i" } },
+      { company: { $regex: q, $options: "i" } },
+      { tags: { $regex: q, $options: "i" } },
+    ];
+  }
+  if (source) filter.source = source;
+  if (tag) filter.tags = { $regex: tag, $options: "i" };
+  if (remoteRegion) filter.remoteRegion = remoteRegion;
+  if (remote) filter.isRemote = true;
+  if (Number.isFinite(minSalary) && minSalary > 0) {
+    filter.salaryMax = { $gte: minSalary };
+  }
+
+  const [jobs, total] = await Promise.all([
+    Job.find(filter)
+      .sort({ postedAt: -1 })
+      .skip((page - 1) * limit)
+      .limit(limit),
+    Job.countDocuments(filter),
+  ]);
+
+  let scoreMap = new Map<string, number>();
+  if (req.user && jobs.length > 0) {
+    const scores = await MatchScore.find({
+      userId: req.user._id,
+      jobId: { $in: jobs.map((j) => j._id) },
+    }).lean();
+    scoreMap = new Map(scores.map((s) => [String(s.jobId), s.score]));
+  }
+
+  res.json({
+    jobs: jobs.map((j) => ({
+      ...toJobView(j),
+      matchScore: scoreMap.get(String(j._id)) ?? null,
+    })),
+    total,
+    page,
+    limit,
+  });
+});
+
+export const getJob = asyncHandler(async (req: Request, res: Response) => {
+  const job = await Job.findById(getParamString(req));
+  if (!job) throw new HttpError(404, "Job not found");
+  res.json({ job: toJobView(job) });
+});
+
+export const importUrl = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) throw new HttpError(401, "Authentication required");
+  const result = await importJobFromUrl({
+    user: req.user,
+    url: req.body.url,
+    autoScore: req.body.autoScore,
+  });
+  res.status(201).json({
+    job: { ...toJobView(result.job), matchScore: result.matchScore },
+    applicationId: result.applicationId,
+  });
+});
+
+export const getInsights = asyncHandler(async (_req: Request, res: Response) => {
+  const [totalJobs, bySource, topTags, salaryStats] = await Promise.all([
+    Job.countDocuments({}),
+    Job.aggregate<{ _id: string; count: number }>([
+      { $group: { _id: "$source", count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]),
+    Job.aggregate<{ _id: string; count: number }>([
+      { $unwind: "$tags" },
+      { $group: { _id: { $toLower: "$tags" }, count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+      { $limit: 10 },
+    ]),
+    Job.aggregate<{ avgMin: number; avgMax: number; countWithSalary: number }>([
+      { $match: { salaryMin: { $gt: 0 } } },
+      {
+        $group: {
+          _id: null,
+          avgMin: { $avg: "$salaryMin" },
+          avgMax: { $avg: "$salaryMax" },
+          countWithSalary: { $sum: 1 },
+        },
+      },
+    ]),
+  ]);
+
+  res.json({
+    totalJobs,
+    bySource: bySource.map((s) => ({ source: s._id, count: s.count })),
+    topSkills: topTags.map((t) => ({ skill: t._id, count: t.count })),
+    salary: {
+      avgMinUsd: Math.round(salaryStats[0]?.avgMin ?? 0),
+      avgMaxUsd: Math.round(salaryStats[0]?.avgMax ?? 0),
+      jobsWithSalary: salaryStats[0]?.countWithSalary ?? 0,
+    },
+  });
+});

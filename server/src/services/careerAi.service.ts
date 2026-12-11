@@ -4,6 +4,7 @@ import type { InterviewPrepBrief } from "../models/Application.js";
 import { Job } from "../models/Job.js";
 import type { IUser } from "../models/User.js";
 import { HttpError } from "../utils/HttpError.js";
+import { consumeAiQuotaAndResolveKey } from "./aiQuota.service.js";
 
 export interface TailoredBulletsResult {
   bullets: string[];
@@ -12,6 +13,7 @@ export interface TailoredBulletsResult {
 
 export type BulletTailorFn = (input: {
   model: string;
+  apiKeyOverride?: string;
   user: IUser;
   jobTitle: string;
   company: string;
@@ -20,6 +22,7 @@ export type BulletTailorFn = (input: {
 
 export type InterviewPrepFn = (input: {
   model: string;
+  apiKeyOverride?: string;
   user: IUser;
   jobTitle: string;
   company: string;
@@ -29,12 +32,13 @@ export type InterviewPrepFn = (input: {
 
 const defaultBulletTailor: BulletTailorFn = async ({
   model,
+  apiKeyOverride,
   user,
   jobTitle,
   company,
   description,
 }) => {
-  const ai = getGeminiClient();
+  const ai = getGeminiClient(apiKeyOverride);
   const prompt = [
     "Rewrite 3-4 ATS-friendly impact resume bullets aligned to this job WITHOUT fabricating experience.",
     `Candidate skills: ${user.skills.join(", ")}. Resume: ${user.resumeText.slice(0, 2000)}`,
@@ -52,13 +56,14 @@ const defaultBulletTailor: BulletTailorFn = async ({
 
 const defaultInterviewPrep: InterviewPrepFn = async ({
   model,
+  apiKeyOverride,
   user,
   jobTitle,
   company,
   tags,
   description,
 }) => {
-  const ai = getGeminiClient();
+  const ai = getGeminiClient(apiKeyOverride);
   const prompt = [
     "Generate a Senior Software Engineer technical & system design interview prep brief.",
     `Candidate: ${user.headline}, skills: ${user.skills.join(", ")}.`,
@@ -101,9 +106,11 @@ export async function tailorResumeBullets(
   const model = env.GEMINI_TEXT_MODEL
     ? getModelId("GEMINI_TEXT_MODEL")
     : getModelId("GEMINI_FAST_MODEL");
+  const apiKeyOverride = await consumeAiQuotaAndResolveKey(user);
 
   return activeBulletTailor({
     model,
+    apiKeyOverride,
     user,
     jobTitle: job.title,
     company: job.company,
@@ -122,8 +129,10 @@ export async function generateInterviewPrepForJob(
     const model = env.GEMINI_TEXT_MODEL
       ? getModelId("GEMINI_TEXT_MODEL")
       : getModelId("GEMINI_FAST_MODEL");
+    const apiKeyOverride = await consumeAiQuotaAndResolveKey(user);
     const brief = await activeInterviewPrep({
       model,
+      apiKeyOverride,
       user,
       jobTitle: job.title,
       company: job.company,

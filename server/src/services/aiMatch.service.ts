@@ -4,6 +4,7 @@ import { Job } from "../models/Job.js";
 import { MatchScore, type IMatchScore } from "../models/MatchScore.js";
 import type { IUser } from "../models/User.js";
 import { HttpError } from "../utils/HttpError.js";
+import { consumeAiQuotaAndResolveKey } from "./aiQuota.service.js";
 
 export interface MatchAnalysis {
   score: number;
@@ -15,6 +16,7 @@ export interface MatchAnalysis {
 
 export type MatchScorer = (input: {
   model: string;
+  apiKeyOverride?: string;
   user: IUser;
   jobTitle: string;
   company: string;
@@ -24,13 +26,14 @@ export type MatchScorer = (input: {
 
 const defaultMatchScorer: MatchScorer = async ({
   model,
+  apiKeyOverride,
   user,
   jobTitle,
   company,
   tags,
   description,
 }) => {
-  const ai = getGeminiClient();
+  const ai = getGeminiClient(apiKeyOverride);
   const prompt = [
     `Evaluate how well this candidate matches the Senior Software Engineer role.`,
     `Candidate: ${user.headline}, ${user.yearsExperience} yrs exp, skills: ${user.skills.join(", ")}.`,
@@ -71,8 +74,11 @@ export async function scoreJobForUser(user: IUser, jobId: string): Promise<IMatc
     ? getModelId("GEMINI_FAST_MODEL")
     : getModelId("GEMINI_TEXT_MODEL");
 
+  const apiKeyOverride = await consumeAiQuotaAndResolveKey(user);
+
   const analysis = await activeScorer({
     model,
+    apiKeyOverride,
     user,
     jobTitle: job.title,
     company: job.company,

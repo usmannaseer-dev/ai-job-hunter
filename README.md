@@ -62,9 +62,10 @@ flowchart LR
 3. Copy your `mongodb+srv://...` URI and append `/ai_job_hunter?retryWrites=true&w=majority`.
 4. Run `npm run db:init --workspace=server` locally once to sync all TTL and compound indexes.
 
-### 2. Google AI Studio (Free Tier)
-1. Create a free API key at [Google AI Studio](https://aistudio.google.com/apikey).
-2. Set `GEMINI_API_KEY`, `GEMINI_TEXT_MODEL`, and `GEMINI_FAST_MODEL` in your environment variables.
+### 2. Google AI Studio (Free Tier) & Bring Your Own Key (BYOK)
+1. Anyone deploying or self-hosting this repository must supply their **own** free API key from [Google AI Studio](https://aistudio.google.com/apikey) (`GEMINI_API_KEY`, `GEMINI_TEXT_MODEL`, `GEMINI_FAST_MODEL`) — no keys or credentials are ever committed to this repository.
+2. **Host API Quota Protection (`DAILY_AI_LIMIT`)**: On a shared/demo deployment, non-admin users consuming the host's main `GEMINI_API_KEY` are automatically capped at `DAILY_AI_LIMIT` AI requests/day (default `10`, returning `429 Too Many Requests` once reached).
+3. **In-App BYOK (`/dashboard/settings`)**: Any signed-in user can save their own free Google AI Studio API key (encrypted at rest with AES-256-GCM) to unlock **unlimited** AI match scoring, bullet tailoring, interview prep, and career chat without consuming credits from the host account. Admin users (`role: "admin"`) have unlimited access on the host key.
 
 ### 3. Render Free (Express API)
 1. Create a **New Web Service** connected to this repository:

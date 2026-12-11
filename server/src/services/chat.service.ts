@@ -2,9 +2,11 @@ import { getGeminiClient, getModelId } from "../config/gemini.js";
 import { ChatMessage, type IChatMessage } from "../models/ChatMessage.js";
 import { Job } from "../models/Job.js";
 import type { IUser } from "../models/User.js";
+import { consumeAiQuotaAndResolveKey } from "./aiQuota.service.js";
 
 export type CareerChatStream = (input: {
   model: string;
+  apiKeyOverride?: string;
   systemContext: string;
   history: Array<{ role: "user" | "assistant"; content: string }>;
   prompt: string;
@@ -12,11 +14,12 @@ export type CareerChatStream = (input: {
 
 const defaultCareerChatStream: CareerChatStream = async function* ({
   model,
+  apiKeyOverride,
   systemContext,
   history,
   prompt,
 }) {
-  const ai = getGeminiClient();
+  const ai = getGeminiClient(apiKeyOverride);
   const contents = [
     { role: "user", parts: [{ text: systemContext }] },
     ...history.map((m) => ({
@@ -57,6 +60,7 @@ export async function streamCareerAdvice(input: {
   onChunk: (text: string) => void;
 }): Promise<{ userMessage: IChatMessage; assistantMessage: IChatMessage }> {
   const model = getModelId("GEMINI_TEXT_MODEL");
+  const apiKeyOverride = await consumeAiQuotaAndResolveKey(input.user);
   const history = await ChatMessage.find({ userId: input.user._id })
     .sort({ createdAt: -1 })
     .limit(12)
@@ -90,6 +94,7 @@ export async function streamCareerAdvice(input: {
   let fullReply = "";
   for await (const text of activeStream({
     model,
+    apiKeyOverride,
     systemContext,
     history: history.map((m) => ({ role: m.role, content: m.content })),
     prompt: input.content,

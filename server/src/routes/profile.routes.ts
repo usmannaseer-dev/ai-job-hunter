@@ -21,6 +21,8 @@ const updateProfileSchema = z.object({
   resumeText: z.string().max(30000).optional(),
   alertEmailEnabled: z.boolean().optional(),
   alertMinScore: z.number().int().min(0).max(100).optional(),
+  geminiApiKey: z.string().trim().min(10).max(256).optional(),
+  clearGeminiApiKey: z.boolean().optional(),
 });
 
 const router = Router();

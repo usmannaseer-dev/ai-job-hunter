@@ -1,6 +1,6 @@
 "use client";
 
-import { Save, Upload } from "lucide-react";
+import { KeyRound, Save, Trash2, Upload } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,7 @@ export default function SettingsPage() {
   const [alertEmailEnabled, setAlertEmailEnabled] = useState(false);
   const [alertMinScore, setAlertMinScore] = useState(75);
   const [resumeText, setResumeText] = useState("");
+  const [geminiApiKey, setGeminiApiKey] = useState("");
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -62,6 +63,39 @@ export default function SettingsPage() {
     }
   };
 
+  const handleSaveApiKey = async () => {
+    if (geminiApiKey.trim().length < 10) return;
+    setSaving(true);
+    setStatusMessage(null);
+    try {
+      const data = await apiFetch<{ user: UserProfile }>("/profile", {
+        method: "PATCH",
+        body: JSON.stringify({ geminiApiKey: geminiApiKey.trim() }),
+      });
+      setUser(data.user);
+      setGeminiApiKey("");
+      setStatusMessage("Your personal Gemini API key was encrypted and saved (Unlimited AI enabled).");
+    } catch (err) {
+      setStatusMessage(err instanceof Error ? err.message : "Failed to save API key");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleClearApiKey = async () => {
+    setSaving(true);
+    try {
+      const data = await apiFetch<{ user: UserProfile }>("/profile", {
+        method: "PATCH",
+        body: JSON.stringify({ clearGeminiApiKey: true }),
+      });
+      setUser(data.user);
+      setStatusMessage("Removed personal API key. Switched back to daily free host quota.");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleResumeUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -76,9 +110,7 @@ export default function SettingsPage() {
       setUser(data.user);
       setResumeText(data.user.resumeText);
       setSkillsText(data.user.skills.join(", "));
-      setStatusMessage(
-        `Parsed ${file.name} and detected ${data.extractedSkills.length} skills.`
-      );
+      setStatusMessage(`Parsed ${file.name} and detected ${data.extractedSkills.length} skills.`);
     } catch (err) {
       setStatusMessage(err instanceof Error ? err.message : "Resume upload failed");
     }
@@ -87,11 +119,73 @@ export default function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-bold tracking-tight">Profile, Resume &amp; Alerts</h1>
+        <h1 className="text-2xl font-bold tracking-tight">Profile, Resume &amp; API Key</h1>
         <p className="text-sm text-slate-400">
-          Customize your Senior Engineer profile for accurate AI match scoring and email alerts.
+          Customize your Senior Engineer profile, upload your PDF resume, or bring your own free
+          Google AI Studio API key.
         </p>
       </div>
+
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <KeyRound className="h-4 w-4 text-indigo-400" />
+                Bring Your Own Gemini API Key (BYOK)
+              </CardTitle>
+              <CardDescription>
+                Non-admin users on the shared host key are limited to{" "}
+                {user?.aiQuota?.dailyLimit ?? 10} AI calls/day. Add your own free key from{" "}
+                <a
+                  href="https://aistudio.google.com/apikey"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="text-indigo-400 hover:underline"
+                >
+                  Google AI Studio
+                </a>{" "}
+                for unlimited access (encrypted at rest with AES-256-GCM).
+              </CardDescription>
+            </div>
+            {user?.aiQuota?.isUnlimited ? (
+              <Badge variant="success">
+                {user.role === "admin" ? "Unlimited (Admin)" : "Unlimited (Your API Key)"}
+              </Badge>
+            ) : (
+              <Badge variant="secondary">
+                {user?.aiQuota?.usedToday ?? 0} / {user?.aiQuota?.dailyLimit ?? 10} Free AI Calls Today
+              </Badge>
+            )}
+          </div>
+        </CardHeader>
+        <CardContent className="flex flex-wrap items-center gap-2">
+          <Input
+            type="password"
+            value={geminiApiKey}
+            onChange={(e) => setGeminiApiKey(e.target.value)}
+            placeholder={
+              user?.hasCustomApiKey
+                ? "Personal key saved (paste a new key to replace)"
+                : "Paste your Google AI Studio API key..."
+            }
+            className="flex-1 min-w-[240px]"
+          />
+          <Button
+            type="button"
+            onClick={handleSaveApiKey}
+            disabled={saving || geminiApiKey.trim().length < 10}
+          >
+            Save My Key
+          </Button>
+          {user?.hasCustomApiKey && (
+            <Button type="button" variant="outline" onClick={handleClearApiKey} disabled={saving}>
+              <Trash2 className="h-4 w-4 text-rose-400" />
+              Remove Key
+            </Button>
+          )}
+        </CardContent>
+      </Card>
 
       <Card>
         <CardHeader>
@@ -104,12 +198,7 @@ export default function SettingsPage() {
           <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg border border-slate-700 bg-slate-900 px-4 text-sm font-medium text-slate-200 hover:bg-slate-800">
             <Upload className="h-4 w-4 text-indigo-400" />
             Choose Resume File
-            <input
-              type="file"
-              accept=".pdf,.txt"
-              onChange={handleResumeUpload}
-              className="hidden"
-            />
+            <input type="file" accept=".pdf,.txt" onChange={handleResumeUpload} className="hidden" />
           </label>
           {user?.resumeFileName && <Badge variant="success">Uploaded: {user.resumeFileName}</Badge>}
         </CardContent>
@@ -124,11 +213,7 @@ export default function SettingsPage() {
             <div className="grid gap-4 md:grid-cols-2">
               <div className="space-y-1.5">
                 <Label htmlFor="headline">Headline</Label>
-                <Input
-                  id="headline"
-                  value={headline}
-                  onChange={(e) => setHeadline(e.target.value)}
-                />
+                <Input id="headline" value={headline} onChange={(e) => setHeadline(e.target.value)} />
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="minSalary">Target Min Salary (USD)</Label>
@@ -168,7 +253,7 @@ export default function SettingsPage() {
                   onChange={(e) => setAlertEmailEnabled(e.target.checked)}
                   className="accent-indigo-500"
                 />
-                Enable daily high-match email alerts
+                Enable daily high-match alerts
               </label>
               <div className="flex items-center gap-2">
                 <Label htmlFor="alertMinScore">Min Match Score:</Label>

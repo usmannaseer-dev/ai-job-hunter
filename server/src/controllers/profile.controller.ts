@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { encryptApiKey } from "../services/aiQuota.service.js";
 import { parseResumeBuffer } from "../services/resume.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { HttpError } from "../utils/HttpError.js";
@@ -30,6 +31,13 @@ export const updateProfile = asyncHandler(async (req: Request, res: Response) =>
       (req.user as unknown as Record<string, unknown>)[field] = req.body[field];
     }
   }
+
+  if (req.body.clearGeminiApiKey === true) {
+    req.user.encryptedGeminiApiKey = undefined;
+  } else if (typeof req.body.geminiApiKey === "string" && req.body.geminiApiKey.trim().length > 0) {
+    req.user.encryptedGeminiApiKey = encryptApiKey(req.body.geminiApiKey.trim());
+  }
+
   await req.user.save();
   res.json({ user: toUserView(req.user) });
 });

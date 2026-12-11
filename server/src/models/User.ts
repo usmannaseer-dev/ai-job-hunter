@@ -1,9 +1,12 @@
 import mongoose, { Schema, type Document } from "mongoose";
 
+export type UserRole = "user" | "admin";
+
 export interface IUser extends Document {
   email: string;
   passwordHash: string;
   name: string;
+  role: UserRole;
   headline: string;
   yearsExperience: number;
   skills: string[];
@@ -14,6 +17,9 @@ export interface IUser extends Document {
   resumeFileName?: string;
   alertEmailEnabled: boolean;
   alertMinScore: number;
+  encryptedGeminiApiKey?: string;
+  aiUsageDate?: string;
+  aiCallsToday: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -23,6 +29,7 @@ const userSchema = new Schema<IUser>(
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true },
     name: { type: String, required: true, trim: true },
+    role: { type: String, enum: ["user", "admin"], default: "user", required: true },
     headline: { type: String, default: "Senior Software Engineer" },
     yearsExperience: { type: Number, default: 5, min: 0 },
     skills: {
@@ -39,6 +46,9 @@ const userSchema = new Schema<IUser>(
     resumeFileName: { type: String },
     alertEmailEnabled: { type: Boolean, default: false },
     alertMinScore: { type: Number, default: 75, min: 0, max: 100 },
+    encryptedGeminiApiKey: { type: String },
+    aiUsageDate: { type: String },
+    aiCallsToday: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true }
 );

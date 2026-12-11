@@ -12,6 +12,13 @@ export interface UserProfile {
   resumeFileName?: string;
   alertEmailEnabled: boolean;
   alertMinScore: number;
+  role?: "user" | "admin";
+  hasCustomApiKey?: boolean;
+  aiQuota?: {
+    usedToday: number;
+    dailyLimit: number;
+    isUnlimited: boolean;
+  };
   createdAt: string;
 }
 

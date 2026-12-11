@@ -16,7 +16,6 @@ export function DemoHeroActions() {
 
   useEffect(() => {
     let active = true;
-    // Silent background Render free-tier cold-start wake-up ping
     apiFetch<{ status: string }>("/health")
       .then(() => {
         if (active) setBackendStatus("ready");
@@ -43,8 +42,8 @@ export function DemoHeroActions() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap justify-center gap-3">
+    <div className="space-y-3.5">
+      <div className="flex flex-wrap items-center gap-3">
         <Button size="lg" onClick={handleTryDemo} disabled={launchingDemo}>
           {launchingDemo ? (
             <Loader2 className="h-4 w-4 animate-spin" />
@@ -55,13 +54,13 @@ export function DemoHeroActions() {
         </Button>
         <Link
           href="/register"
-          className="inline-flex h-11 items-center gap-2 rounded-lg border border-slate-700 px-6 text-sm font-semibold text-slate-200 hover:bg-slate-800"
+          className="inline-flex h-12 items-center gap-2 rounded-xl border border-slate-300 bg-white px-6 text-sm font-semibold text-slate-800 shadow-xs transition-colors hover:border-slate-400 hover:bg-slate-50"
         >
           Create Account <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
 
-      <div className="flex justify-center">
+      <div>
         {backendStatus === "waking" && (
           <Badge variant="warning">Waking free backend container...</Badge>
         )}
@@ -70,7 +69,7 @@ export function DemoHeroActions() {
           <Badge variant="secondary">Start API server to try live demo</Badge>
         )}
       </div>
-      {error && <p className="text-xs text-rose-400">{error}</p>}
+      {error && <p className="text-xs font-medium text-rose-600">{error}</p>}
     </div>
   );
 }

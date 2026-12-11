@@ -50,22 +50,22 @@ export function TrackerBoard({ applications, onStatusChange, onDelete }: Tracker
             </div>
           </CardHeader>
           <CardContent className="space-y-3">
-            {app.notes && <p className="text-xs text-slate-300">{app.notes}</p>}
+            {app.notes && <p className="text-xs text-slate-600">{app.notes}</p>}
 
             {app.interviewPrep && (
-              <div className="rounded-lg border border-indigo-500/30 bg-indigo-500/10 p-3 text-xs space-y-1.5">
-                <div className="flex items-center gap-1.5 font-semibold text-indigo-300">
+              <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 text-xs space-y-1.5">
+                <div className="flex items-center gap-1.5 font-semibold text-indigo-700">
                   <GraduationCap className="h-3.5 w-3.5" />
                   Interview Prep Brief
                 </div>
-                <p className="text-slate-200">{app.interviewPrep.summary}</p>
+                <p className="text-slate-700">{app.interviewPrep.summary}</p>
                 {app.interviewPrep.technicalTopics.length > 0 && (
-                  <p className="text-slate-400">
+                  <p className="text-slate-600">
                     Topics: {app.interviewPrep.technicalTopics.join(", ")}
                   </p>
                 )}
                 {app.interviewPrep.systemDesignPrompts[0] && (
-                  <p className="text-amber-200">
+                  <p className="text-amber-800">
                     System Design: {app.interviewPrep.systemDesignPrompts[0]}
                   </p>
                 )}
@@ -77,7 +77,7 @@ export function TrackerBoard({ applications, onStatusChange, onDelete }: Tracker
                 aria-label={`Stage for ${app.job?.title ?? "application"}`}
                 value={app.status}
                 onChange={(e) => onStatusChange(app.id, e.target.value as ApplicationStatus)}
-                className="h-8 rounded-lg border border-slate-700 bg-slate-900 px-2 text-xs text-slate-100"
+                className="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-900"
               >
                 {STAGES.map((stage) => (
                   <option key={stage} value={stage}>

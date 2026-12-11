@@ -39,7 +39,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-950 text-slate-400">
+      <div className="flex min-h-screen items-center justify-center bg-[#fafaf9] text-slate-500">
         Loading AI Job Hunter...
       </div>
     );
@@ -48,11 +48,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   if (!user) return null;
 
   return (
-    <div className="flex min-h-screen bg-slate-950 text-slate-100">
-      <aside className="flex w-64 flex-col border-r border-slate-800 bg-slate-900/60 p-4">
-        <Link href="/dashboard" className="mb-6 flex items-center gap-2 px-2">
-          <Radar className="h-6 w-6 text-indigo-400" />
-          <span className="text-lg font-bold tracking-tight">AI Job Hunter</span>
+    <div className="flex min-h-screen bg-[#fafaf9] text-slate-900">
+      <aside className="flex w-64 flex-col border-r border-slate-200 bg-white p-4">
+        <Link href="/dashboard" className="mb-6 flex items-center gap-2.5 px-2">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
+            <Radar className="h-4 w-4" />
+          </span>
+          <span className="text-base font-bold tracking-tight text-slate-900">AI Job Hunter</span>
         </Link>
 
         <nav className="flex-1 space-y-1">
@@ -63,10 +65,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
+                  "flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-colors",
                   active
-                    ? "border border-indigo-500/30 bg-indigo-600/20 text-indigo-200"
-                    : "text-slate-400 hover:bg-slate-800 hover:text-slate-100"
+                    ? "border border-indigo-200 bg-indigo-50 text-indigo-700 font-semibold"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
                 )}
               >
                 <item.icon className="h-4 w-4" />
@@ -76,15 +78,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="mt-4 space-y-3 border-t border-slate-800 pt-4">
+        <div className="mt-4 space-y-3 border-t border-slate-200 pt-4">
           <div className="px-2">
-            <p className="truncate text-sm font-medium text-slate-200">{user.name}</p>
+            <p className="truncate text-sm font-semibold text-slate-900">{user.name}</p>
             <p className="truncate text-xs text-slate-500">{user.headline}</p>
           </div>
           <Button
             variant="ghost"
             size="sm"
-            className="w-full justify-start text-slate-400"
+            className="w-full justify-start text-slate-600"
             onClick={async () => {
               await logout();
               router.push("/login");

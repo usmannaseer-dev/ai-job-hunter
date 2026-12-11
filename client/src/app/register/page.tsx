@@ -41,10 +41,10 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-950 p-4">
-      <Card className="w-full max-w-md">
+    <div className="flex min-h-screen items-center justify-center bg-[#fafaf9] bg-editorial-grid p-4">
+      <Card className="w-full max-w-md shadow-lg">
         <CardHeader className="text-center">
-          <div className="mx-auto mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-indigo-600/20 text-indigo-400">
+          <div className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
             <Radar className="h-5 w-5" />
           </div>
           <CardTitle>Create your AI Job Hunter account</CardTitle>

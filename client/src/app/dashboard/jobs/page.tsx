@@ -103,7 +103,7 @@ export default function JobsPage() {
           aria-label="Filter by source"
           value={source}
           onChange={(e) => setSource(e.target.value)}
-          className="h-10 rounded-lg border border-slate-700 bg-slate-900 px-3 text-sm text-slate-100"
+          className="h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
         >
           <option value="">All Sources</option>
           <option value="remotive">Remotive</option>
@@ -116,7 +116,7 @@ export default function JobsPage() {
           aria-label="Filter by remote region"
           value={remoteRegion}
           onChange={(e) => setRemoteRegion(e.target.value)}
-          className="h-10 rounded-lg border border-slate-700 bg-slate-900 px-3 text-sm text-slate-100"
+          className="h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm text-slate-900"
         >
           <option value="">All Regions</option>
           <option value="Worldwide">Worldwide</option>
@@ -124,7 +124,7 @@ export default function JobsPage() {
           <option value="EMEA">EMEA</option>
           <option value="APAC">APAC</option>
         </select>
-        <label className="flex items-center gap-2 text-sm text-slate-300 cursor-pointer">
+        <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
           <input
             type="checkbox"
             checked={remoteOnly}

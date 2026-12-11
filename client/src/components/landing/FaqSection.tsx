@@ -35,20 +35,20 @@ export function FaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="mx-auto max-w-4xl px-6 py-20">
+    <section id="faq" className="mx-auto max-w-4xl px-6 py-20" data-gsap="reveal">
       <div className="mb-10 text-center space-y-3">
-        <p className="text-xs font-semibold uppercase tracking-widest text-indigo-400">
+        <p className="text-xs font-semibold uppercase tracking-widest text-indigo-600">
           Common Questions
         </p>
-        <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">
+        <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
           Straight answers before you dive in
         </h2>
-        <p className="text-slate-400">
+        <p className="text-slate-600">
           Everything you need to know about privacy, free-tier limits, and bringing your own key.
         </p>
       </div>
 
-      <div className="divide-y divide-slate-800 rounded-2xl border border-slate-800 bg-slate-900/40">
+      <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white shadow-sm">
         {FAQS.map((item, idx) => {
           const isOpen = openIndex === idx;
           return (
@@ -59,16 +59,16 @@ export function FaqSection() {
                 onClick={() => setOpenIndex(isOpen ? null : idx)}
                 className="flex w-full items-center justify-between gap-4 text-left cursor-pointer"
               >
-                <span className="text-base font-medium text-slate-100">{item.q}</span>
+                <span className="text-base font-semibold text-slate-900">{item.q}</span>
                 <ChevronDown
                   className={cn(
                     "h-5 w-5 shrink-0 text-slate-400 transition-transform duration-200",
-                    isOpen && "rotate-180 text-indigo-400"
+                    isOpen && "rotate-180 text-indigo-600"
                   )}
                 />
               </button>
               {isOpen && (
-                <p className="mt-3 text-sm leading-relaxed text-slate-400">{item.a}</p>
+                <p className="mt-3 text-sm leading-relaxed text-slate-600">{item.a}</p>
               )}
             </div>
           );

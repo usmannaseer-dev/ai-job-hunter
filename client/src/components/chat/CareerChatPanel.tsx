@@ -27,10 +27,10 @@ export function CareerChatPanel() {
 
   return (
     <Card className="flex h-[calc(100vh-10rem)] flex-col p-4">
-      <div className="mb-3 flex items-center justify-between border-b border-slate-800 pb-3">
+      <div className="mb-3 flex items-center justify-between border-b border-slate-200 pb-3">
         <div>
-          <h2 className="text-base font-semibold">Career Coach AI (SSE Streaming)</h2>
-          <p className="text-xs text-slate-400">
+          <h2 className="text-base font-semibold text-slate-900">Career Coach AI (SSE Streaming)</h2>
+          <p className="text-xs text-slate-500">
             Grounded in your profile skills and uploaded resume.
           </p>
         </div>
@@ -43,14 +43,14 @@ export function CareerChatPanel() {
       <div className="flex-1 space-y-3 overflow-y-auto pr-2">
         {messages.length === 0 && !isStreaming && (
           <div className="space-y-2 py-4">
-            <p className="text-xs text-slate-400">Try a quick prompt:</p>
+            <p className="text-xs text-slate-500">Try a quick prompt:</p>
             <div className="flex flex-wrap gap-2">
               {QUICK_PROMPTS.map((q) => (
                 <button
                   key={q}
                   type="button"
                   onClick={() => void sendMessage(q)}
-                  className="rounded-lg border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs text-slate-300 hover:border-indigo-500 cursor-pointer"
+                  className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs text-slate-700 hover:border-indigo-400 hover:bg-indigo-50 cursor-pointer"
                 >
                   {q}
                 </button>
@@ -62,10 +62,10 @@ export function CareerChatPanel() {
         {messages.map((m) => (
           <div
             key={m.id}
-            className={`rounded-xl p-3 text-sm whitespace-pre-wrap ${
+            className={`rounded-2xl p-3.5 text-sm whitespace-pre-wrap ${
               m.role === "user"
-                ? "ml-auto max-w-[80%] bg-indigo-600/20 text-slate-100"
-                : "mr-auto max-w-[85%] bg-slate-800/80 text-slate-200"
+                ? "ml-auto max-w-[80%] bg-indigo-600 text-white"
+                : "mr-auto max-w-[85%] border border-slate-200 bg-slate-50 text-slate-800"
             }`}
           >
             {m.content}
@@ -73,7 +73,7 @@ export function CareerChatPanel() {
         ))}
 
         {isStreaming && (
-          <div className="mr-auto max-w-[85%] rounded-xl bg-slate-800/80 p-3 text-sm text-slate-200 whitespace-pre-wrap">
+          <div className="mr-auto max-w-[85%] rounded-2xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-800 whitespace-pre-wrap">
             {streamingText || "Thinking..."}
           </div>
         )}

@@ -16,6 +16,7 @@ describe("AI Match Scoring, Application Tracker & Career Chat SSE", () => {
 
   beforeEach(async () => {
     await clearMemoryMongo();
+    env.HOST_AI_MODE = "limited";
     env.GEMINI_TEXT_MODEL = "mock-gemini-text";
     env.GEMINI_FAST_MODEL = "mock-gemini-fast";
 

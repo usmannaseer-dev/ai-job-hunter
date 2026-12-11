@@ -21,6 +21,7 @@ describe("Senior Portfolio Upgrades (Demo, URL Import, ATS Bullets, Interview Pr
 
   beforeEach(async () => {
     await clearMemoryMongo();
+    env.HOST_AI_MODE = "limited";
     env.GEMINI_TEXT_MODEL = "mock-text";
     env.GEMINI_FAST_MODEL = "mock-fast";
 

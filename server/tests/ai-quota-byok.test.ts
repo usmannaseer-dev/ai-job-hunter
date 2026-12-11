@@ -10,6 +10,7 @@ import { clearMemoryMongo, startMemoryMongo, stopMemoryMongo } from "./setup/mon
 describe("AI Quota Limits & BYOK Gemini API Key", () => {
   const app = createApp();
   const originalLimit = env.DAILY_AI_LIMIT;
+  const originalMode = env.HOST_AI_MODE;
 
   beforeAll(async () => {
     await startMemoryMongo();
@@ -17,6 +18,7 @@ describe("AI Quota Limits & BYOK Gemini API Key", () => {
 
   beforeEach(async () => {
     await clearMemoryMongo();
+    env.HOST_AI_MODE = "limited";
     env.GEMINI_TEXT_MODEL = "mock-text";
     env.GEMINI_FAST_MODEL = "mock-fast";
     env.DAILY_AI_LIMIT = 2;
@@ -24,6 +26,7 @@ describe("AI Quota Limits & BYOK Gemini API Key", () => {
 
   afterEach(() => {
     env.DAILY_AI_LIMIT = originalLimit;
+    env.HOST_AI_MODE = originalMode;
     resetMatchScorer();
   });
 
@@ -119,5 +122,44 @@ describe("AI Quota Limits & BYOK Gemini API Key", () => {
     expect((await agent.post(`/api/match/${String(job._id)}`)).status).toBe(200);
     expect((await agent.post(`/api/match/${String(job._id)}`)).status).toBe(200);
     expect((await agent.post(`/api/match/${String(job._id)}`)).status).toBe(200);
+  });
+
+  it("blocks everyone on host key when HOST_AI_MODE=disabled and only allows admins in admin_only mode", async () => {
+    setMatchScorer(async () => ({
+      score: 88,
+      matchedSkills: ["TypeScript"],
+      missingSkills: [],
+      summary: "Mode test",
+      tailoredPitch: "Pitch",
+    }));
+
+    const agent = request.agent(app);
+    const reg = await agent.post("/api/auth/register").send({
+      email: "mode@example.com",
+      password: "Password123!",
+      name: "Mode Tester",
+    });
+
+    const job = await Job.create({
+      source: "remotive",
+      externalId: "q-3",
+      fingerprint: "fp-q-3",
+      title: "Senior TS Engineer",
+      company: "ModeCorp",
+      location: "Remote",
+      url: "https://example.com/q3",
+    });
+
+    env.HOST_AI_MODE = "disabled";
+    const disabledRes = await agent.post(`/api/match/${String(job._id)}`);
+    expect(disabledRes.status).toBe(503);
+
+    env.HOST_AI_MODE = "admin_only";
+    const nonAdminRes = await agent.post(`/api/match/${String(job._id)}`);
+    expect(nonAdminRes.status).toBe(403);
+
+    await User.updateOne({ _id: reg.body.user.id }, { role: "admin" });
+    const adminRes = await agent.post(`/api/match/${String(job._id)}`);
+    expect(adminRes.status).toBe(200);
   });
 });

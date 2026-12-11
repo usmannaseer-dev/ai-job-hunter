@@ -41,6 +41,7 @@ const envSchema = z.object({
   GEMINI_API_KEY: emptyToUndefined,
   GEMINI_TEXT_MODEL: emptyToUndefined,
   GEMINI_FAST_MODEL: emptyToUndefined,
+  HOST_AI_MODE: z.enum(["disabled", "admin_only", "limited"]).default("disabled"),
   DAILY_AI_LIMIT: z.coerce.number().int().min(1).max(10000).default(10),
   TELEGRAM_BOT_TOKEN: emptyToUndefined,
   TELEGRAM_CHAT_ID: emptyToUndefined,

@@ -33,14 +33,32 @@ function getTodayUtc(): string {
 }
 
 /**
- * Enforces daily AI quota for non-admin users consuming the host's main API key.
- * - Admins: unlimited using host key.
- * - BYOK users (saved their own Gemini API key): unlimited using their own key.
- * - Standard users: capped at env.DAILY_AI_LIMIT calls/day on the host key.
+ * Controls access to the host's main GEMINI_API_KEY based on env.HOST_AI_MODE:
+ * - BYOK users (who saved their own Gemini API key): always allowed using their own key (0 host cost).
+ * - HOST_AI_MODE="disabled": host API key is completely stopped for everyone (including admins).
+ * - HOST_AI_MODE="admin_only": only role==="admin" may use the host API key.
+ * - HOST_AI_MODE="limited": admins unlimited; regular users capped at env.DAILY_AI_LIMIT/day.
  */
 export async function consumeAiQuotaAndResolveKey(user: IUser): Promise<string | undefined> {
   if (user.encryptedGeminiApiKey) {
     return decryptApiKey(user.encryptedGeminiApiKey);
+  }
+
+  if (env.HOST_AI_MODE === "disabled") {
+    throw new HttpError(
+      503,
+      "Host AI API is currently paused to protect account credits. Add your own free Google AI Studio key in Profile & Settings."
+    );
+  }
+
+  if (env.HOST_AI_MODE === "admin_only") {
+    if (user.role !== "admin") {
+      throw new HttpError(
+        403,
+        "Host AI API is restricted to admin accounts. Add your own free Google AI Studio key in Profile & Settings."
+      );
+    }
+    return undefined;
   }
 
   if (user.role === "admin") {

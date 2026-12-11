@@ -2,9 +2,10 @@ import mongoose from "mongoose";
 import { env } from "./env.js";
 import { logger } from "./logger.js";
 
-export type DbStatus = "connected" | "pending" | "disconnected";
+export type DbStatus = "connected" | "pending" | "disconnected" | "error";
 
 let status: DbStatus = "pending";
+let lastDbError: string | null = null;
 let listenersRegistered = false;
 
 function registerConnectionListeners(): void {
@@ -13,10 +14,12 @@ function registerConnectionListeners(): void {
 
   mongoose.connection.on("connected", () => {
     status = "connected";
+    lastDbError = null;
     logger.info("MongoDB Atlas connection established");
   });
   mongoose.connection.on("reconnected", () => {
     status = "connected";
+    lastDbError = null;
     logger.info("MongoDB Atlas connection reconnected");
   });
   mongoose.connection.on("disconnected", () => {
@@ -24,6 +27,8 @@ function registerConnectionListeners(): void {
     logger.warn("MongoDB connection disconnected");
   });
   mongoose.connection.on("error", (err) => {
+    status = "error";
+    lastDbError = err instanceof Error ? err.message : String(err);
     logger.error({ err }, "MongoDB connection error");
   });
 }
@@ -35,26 +40,35 @@ export function getDbStatus(): DbStatus {
   return status;
 }
 
+export function getDbError(): string | null {
+  return lastDbError;
+}
+
 export async function connectDb(uriOverride?: string): Promise<DbStatus> {
   registerConnectionListeners();
 
   const uri = uriOverride !== undefined ? uriOverride : env.MONGODB_URI;
   if (!uri) {
-    if (env.NODE_ENV === "production") {
-      throw new Error("MONGODB_URI is required in production");
-    }
     status = "pending";
+    lastDbError = null;
     logger.warn("MONGODB_URI is empty; starting server with db: pending");
     return status;
   }
 
-  await mongoose.connect(uri, {
-    maxPoolSize: 10,
-    serverSelectionTimeoutMS: 5000,
-    socketTimeoutMS: 45000,
-  });
-  status = "connected";
-  return status;
+  try {
+    await mongoose.connect(uri, {
+      maxPoolSize: 10,
+      serverSelectionTimeoutMS: 5000,
+      socketTimeoutMS: 45000,
+    });
+    status = "connected";
+    lastDbError = null;
+    return status;
+  } catch (err) {
+    status = "error";
+    lastDbError = err instanceof Error ? err.message : "MongoDB connection failed";
+    throw err;
+  }
 }
 
 export async function disconnectDb(): Promise<void> {

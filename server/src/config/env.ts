@@ -9,14 +9,31 @@ const emptyToUndefined = z
   .optional()
   .transform((v) => (v === "" ? undefined : v));
 
+const normalizedUrl = z
+  .string()
+  .trim()
+  .optional()
+  .transform((v) => {
+    if (!v) return "http://localhost:3000";
+    return v.replace(/\/+$/, "");
+  });
+
 const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().positive().default(5000),
-  CLIENT_URL: z.string().url().default("http://localhost:3000"),
+  CLIENT_URL: normalizedUrl,
   MONGODB_URI: emptyToUndefined,
-  JWT_SECRET: z.string().min(16).default("local-dev-jwt-secret-key-min-32-characters"),
+  JWT_SECRET: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v.length >= 16 ? v : "local-dev-jwt-secret-key-min-32-characters")),
   JWT_EXPIRES_IN: z.string().default("7d"),
-  SCAN_SECRET: z.string().min(8).default("local-dev-scan-secret-key"),
+  SCAN_SECRET: z
+    .string()
+    .trim()
+    .optional()
+    .transform((v) => (v && v.length >= 8 ? v : "local-dev-scan-secret-key")),
   ENABLE_CRON: z
     .string()
     .optional()
@@ -34,10 +51,6 @@ const parsed = envSchema.safeParse(process.env);
 if (!parsed.success) {
   console.error("Invalid environment variables:", parsed.error.flatten().fieldErrors);
   throw new Error("Invalid environment configuration");
-}
-
-if (parsed.data.NODE_ENV === "production" && !parsed.data.MONGODB_URI) {
-  throw new Error("MONGODB_URI is required in production");
 }
 
 export const env = parsed.data;

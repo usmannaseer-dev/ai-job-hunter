@@ -1,8 +1,7 @@
-import type { IncomingMessage, ServerResponse } from "node:http";
+import express from "express";
 import { createApp } from "../src/app.js";
 import { connectDb, getDbStatus } from "../src/config/db.js";
 
-const app = createApp();
 let dbConnectPromise: Promise<unknown> | null = null;
 
 async function ensureDbConnected(): Promise<void> {
@@ -16,7 +15,22 @@ async function ensureDbConnected(): Promise<void> {
   await dbConnectPromise;
 }
 
-export default async function handler(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  await ensureDbConnected();
-  app(req, res);
-}
+const serverlessApp = express();
+
+serverlessApp.use(async (req, _res, next) => {
+  try {
+    await ensureDbConnected();
+    next();
+  } catch (err) {
+    // Allow /api/health to report db: "error" cleanly instead of crashing the function
+    if (req.path === "/api/health" || req.path === "/health") {
+      next();
+      return;
+    }
+    next(err);
+  }
+});
+
+serverlessApp.use(createApp());
+
+export default serverlessApp;

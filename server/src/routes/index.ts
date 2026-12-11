@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { getDbStatus } from "../config/db.js";
+import { getDbError, getDbStatus } from "../config/db.js";
 import authRoutes from "./auth.routes.js";
 import chatRoutes from "./chat.routes.js";
 import jobsRoutes from "./jobs.routes.js";
@@ -11,10 +11,12 @@ import trackerRoutes from "./tracker.routes.js";
 const router = Router();
 
 router.get("/health", (_req, res) => {
+  const dbError = getDbError();
   res.json({
     status: "ok",
     service: "ai-job-hunter",
     db: getDbStatus(),
+    ...(dbError ? { dbError } : {}),
   });
 });
 

@@ -37,7 +37,9 @@ ai-job-hunter/ (npm workspaces monorepo)
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Portfolio landing page with feature overview, silent `/api/health` backend wake-up indicator, and one-click **Try Live Demo** CTA (`POST /api/auth/demo`). |
+| `/` | Multi-section editorial landing page: split hero with live `/api/health` wake-up badge & **Try Live Demo**, board coverage strip, 6-card feature showcase, 3-step workflow with optimized `.webp` photography, About/stacks preview, senior engineer testimonials, interactive FAQ accordion, and closing CTA. |
+| `/about` | Dedicated magazine-style **About** page covering the origin story, engineering principles, zero-cost architecture, and open-source transparency. |
+| `/contact` | Clean **Contact Us** page with direct inquiry cards and a Zod-validated, rate-limited form connected to `POST /api/contact` (stored in MongoDB with 90-day TTL). |
 | `/login` & `/register` | Zod-validated authentication pages using `httpOnly` JWT cookies proxied as first-party cookies via Next.js `rewrites()`. |
 | `/dashboard` | Career Intelligence Overview: indexed job count, average AI match score, tracked applications count, average max salary, live **Run Live Scan** button, top AI matches, and top in-demand skills. |
 | `/dashboard/jobs` | Deduplicated job feed with keyword search, source filter (`remotive`, `remoteok`, `weworkremotely`, `arbeitnow`, `imported`), **Remote Region** filter (`Worldwide`, `US`, `EMEA`, `APAC`), **Import Job URL** bar (Greenhouse/Lever/Ashby/career pages), **AI Match Score**, **Tailor Resume Bullets**, **Track**, and **Apply** actions. |
@@ -78,6 +80,10 @@ ai-job-hunter/ (npm workspaces monorepo)
 - `GET /api/match` — Lists cached match scores.
 - `GET /api/tracker`, `POST /api/tracker`, `PATCH /api/tracker/:id`, `DELETE /api/tracker/:id` — Full CRUD for application pipeline. Bookmarking a job sets `Job.isBookmarked = true` (protecting it from 30-day TTL cleanup). Moving to `interview` auto-generates `interviewPrep`.
 - `GET /api/chat/messages`, `DELETE /api/chat/messages`, `POST /api/chat/stream` — Persistent chat history and SSE-streaming career coach.
+- `POST /api/contact` — Rate-limited, Zod-validated public contact endpoint storing inquiries in `contactmessages` with 90-day TTL.
+
+### Optimized Visual Assets (`client/public/images/`)
+- `hero-workspace.webp` (~80 KB), `workflow-desk.webp` (~61 KB), and `about-studio.webp` (~42 KB) — candid, documentary-style editorial photography optimized via `sharp` to lightweight `.webp` for fast Core Web Vitals.
 
 ---
 

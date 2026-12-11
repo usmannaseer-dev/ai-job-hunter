@@ -4,6 +4,7 @@ import { FaqSection } from "@/components/landing/FaqSection";
 import { GsapAnimator } from "@/components/landing/GsapAnimator";
 import { InteractivePreview } from "@/components/landing/InteractivePreview";
 import { LandingSections } from "@/components/landing/LandingSections";
+import { SiteChatWidget } from "@/components/landing/SiteChatWidget";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Badge } from "@/components/ui/badge";
@@ -97,6 +98,7 @@ export default function LandingPage() {
         </main>
 
         <SiteFooter />
+        <SiteChatWidget />
       </div>
     </GsapAnimator>
   );

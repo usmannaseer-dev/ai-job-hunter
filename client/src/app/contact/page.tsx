@@ -2,6 +2,7 @@ import { Clock, Github, Mail, MessageSquare } from "lucide-react";
 import type { Metadata } from "next";
 import { ContactForm } from "@/components/contact/ContactForm";
 import { GsapAnimator } from "@/components/landing/GsapAnimator";
+import { SiteChatWidget } from "@/components/landing/SiteChatWidget";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Badge } from "@/components/ui/badge";
@@ -99,6 +100,7 @@ export default function ContactPage() {
         </main>
 
         <SiteFooter />
+        <SiteChatWidget />
       </div>
     </GsapAnimator>
   );

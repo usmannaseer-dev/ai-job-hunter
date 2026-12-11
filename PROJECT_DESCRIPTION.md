@@ -37,7 +37,7 @@ ai-job-hunter/ (npm workspaces monorepo)
 
 | Route | Purpose |
 | --- | --- |
-| `/` | Multi-section editorial **light-theme** landing page with **GSAP + ScrollTrigger** animations: split hero with floating match card & live `/api/health` wake-up badge, board coverage & animated KPI counter strip, Before vs. After comparison, 6-card feature showcase, 3-step workflow with `.webp` photography, architecture transparency section, About/stacks preview, senior engineer testimonials, interactive tabbed workspace preview, interactive FAQ accordion, and closing CTA. |
+| `/` | Multi-section editorial **light-theme** landing page with **GSAP + ScrollTrigger** animations and a floating **Automated Webapp Chat Widget** (`SiteChatWidget.tsx`, zero API cost): split hero with floating match card & live `/api/health` wake-up badge, board coverage & animated KPI counter strip, Before vs. After comparison, 6-card feature showcase, 3-step workflow with `.webp` photography, architecture transparency section, About/stacks preview, senior engineer testimonials, interactive tabbed workspace preview, interactive FAQ accordion, and closing CTA. |
 | `/about` | Dedicated magazine-style **About** page covering the origin story, engineering principles, zero-cost architecture, and open-source transparency. |
 | `/contact` | Clean **Contact Us** page with direct inquiry cards and a Zod-validated, rate-limited form connected to `POST /api/contact` (stored in MongoDB with 90-day TTL). |
 | `/login` & `/register` | Zod-validated authentication pages using `httpOnly` JWT cookies proxied as first-party cookies via Next.js `rewrites()`. |

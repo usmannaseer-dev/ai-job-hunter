@@ -2,6 +2,7 @@ import { ArrowRight, Code2, Database, KeyRound, ShieldCheck } from "lucide-react
 import type { Metadata } from "next";
 import Link from "next/link";
 import { GsapAnimator } from "@/components/landing/GsapAnimator";
+import { SiteChatWidget } from "@/components/landing/SiteChatWidget";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Badge } from "@/components/ui/badge";
@@ -152,6 +153,7 @@ export default function AboutPage() {
         </main>
 
         <SiteFooter />
+        <SiteChatWidget />
       </div>
     </GsapAnimator>
   );

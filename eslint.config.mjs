@@ -24,7 +24,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["server/src/**/*.ts", "server/tests/**/*.ts"],
+    files: ["server/src/**/*.ts", "server/api/**/*.ts", "server/tests/**/*.ts"],
     languageOptions: {
       ecmaVersion: 2022,
       globals: globals.node,

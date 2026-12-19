@@ -29,6 +29,7 @@ const listJobsQuerySchema = z.object({
   tag: z.string().trim().max(50).optional(),
   remoteRegion: z.enum(["Worldwide", "US", "EMEA", "APAC", ""]).optional(),
   remote: z.enum(["true", "false", ""]).optional(),
+  postedWithin: z.enum(["24h", "7d", "14d", "30d", ""]).optional(),
   minSalary: z.coerce.number().min(0).max(2_000_000).optional(),
   page: z.coerce.number().int().min(1).max(1000).optional(),
   limit: z.coerce.number().int().min(1).max(50).optional(),

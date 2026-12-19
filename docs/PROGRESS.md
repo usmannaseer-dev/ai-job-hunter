@@ -108,3 +108,9 @@
 - **Files:** `server/src/services/sources/{jobicy,himalayas,themuse}.ts`, `server/src/models/Job.ts`, `server/src/routes/jobs.routes.ts`, `server/src/services/scan.service.ts`, `client/src/types/index.ts`, `server/tests/job-sources.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Verify each external source's current terms/rate limits on its official docs (`jobicy.com`, `himalayas.app`, `themuse.com/developers/api/v2`), then call `GET /api/scan/sources` to view all 7 sources and their health.
+
+## 2026-12-19 — Task 3.3: Job Filters, Search, Pagination & "Posted Within"
+- **What changed:** Added `postedWithin` (`24h`, `7d`, `14d`, `30d`) filtering and `totalPages` metadata to `GET /api/jobs`, wired all 7 sources + "Posted Within" selector + Previous/Next pagination controls into `useJobs` and `/dashboard/jobs` (auto-resetting to page 1 on filter changes). Added integration tests in `server/tests/job-filters.test.ts`.
+- **Files:** `server/src/routes/jobs.routes.ts`, `server/src/controllers/jobs.controller.ts`, `client/src/hooks/useJobs.ts`, `client/src/app/dashboard/jobs/page.tsx`, `server/tests/job-filters.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Open `/dashboard/jobs`, test keyword search, Source selector (all 7 boards), Remote Region, Posted Within (`24h`/`7d`/`14d`/`30d`), and Next/Previous pagination.

@@ -23,7 +23,7 @@
 ## Stage 3: Jobs and CV
 - [x] 3.1 Provider adapter pattern for job sources; keep dedupe and TTL
 - [x] 3.2 Add free sources (Jobicy, Himalayas, The Muse; verify terms) with source attribution and health status
-- [ ] 3.3 Filters, search, pagination, "posted within"
+- [x] 3.3 Filters, search, pagination, "posted within"
 - [ ] 3.4 Optional CV upload (PDF/DOCX), editable parsed profile, delete-my-CV
 - [ ] 3.5 Match scoring and recommendations using the profile
 

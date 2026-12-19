@@ -14,6 +14,8 @@ export const listJobs = asyncHandler(async (req: Request, res: Response) => {
   const tag = typeof req.query.tag === "string" ? req.query.tag.trim() : "";
   const remoteRegion =
     typeof req.query.remoteRegion === "string" ? req.query.remoteRegion.trim() : "";
+  const postedWithin =
+    typeof req.query.postedWithin === "string" ? req.query.postedWithin.trim() : "";
   const remote = req.query.remote === "true";
   const minSalary = Number(req.query.minSalary ?? 0);
   const page = Math.max(1, Number(req.query.page ?? 1));
@@ -32,6 +34,18 @@ export const listJobs = asyncHandler(async (req: Request, res: Response) => {
   if (tag) filter.tags = { $regex: escapeRegex(tag), $options: "i" };
   if (remoteRegion) filter.remoteRegion = remoteRegion;
   if (remote) filter.isRemote = true;
+  if (postedWithin) {
+    const windowMsMap: Record<string, number> = {
+      "24h": 24 * 60 * 60 * 1000,
+      "7d": 7 * 24 * 60 * 60 * 1000,
+      "14d": 14 * 24 * 60 * 60 * 1000,
+      "30d": 30 * 24 * 60 * 60 * 1000,
+    };
+    const ms = windowMsMap[postedWithin];
+    if (ms) {
+      filter.postedAt = { $gte: new Date(Date.now() - ms) };
+    }
+  }
   if (Number.isFinite(minSalary) && minSalary > 0) {
     filter.salaryMax = { $gte: minSalary };
   }
@@ -61,6 +75,7 @@ export const listJobs = asyncHandler(async (req: Request, res: Response) => {
     total,
     page,
     limit,
+    totalPages: Math.max(1, Math.ceil(total / limit)),
   });
 });
 

@@ -68,8 +68,8 @@
 - [x] 7.4 Accessibility pass to 100
 
 ## Stage 8: Quality and Launch
-- [ ] 8.1 Tests: prompt-injection, hallucination check, auth/IDOR, rate limits (Vitest)
-- [ ] 8.2 AI transparency page and provider status badge
-- [ ] 8.3 Secret scan of repo and git history
-- [ ] 8.4 README, LICENSE, CONTRIBUTING, SECURITY.md, issue templates, CI workflow, dependabot
-- [ ] 8.5 GitHub About/topics, social preview, launch post drafts
+- [x] 8.1 Tests: prompt-injection, hallucination check, auth/IDOR, rate limits (Vitest)
+- [x] 8.2 AI transparency page and provider status badge
+- [x] 8.3 Secret scan of repo and git history
+- [x] 8.4 README, LICENSE, CONTRIBUTING, SECURITY.md, issue templates, CI workflow, dependabot
+- [x] 8.5 GitHub About/topics, social preview, launch post drafts

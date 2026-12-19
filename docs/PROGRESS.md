@@ -213,3 +213,10 @@
 - **Files:** `client/src/app/sitemap.ts`, `client/src/app/robots.ts`, `client/src/app/manifest.ts`, `client/src/app/remote-jobs/[stack]/page.tsx`, `client/src/app/page.tsx`, `client/src/app/globals.css`, `client/src/components/layout/SiteFooter.tsx`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Visit `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, and `/remote-jobs/react`, and press `Tab` from the top of `/` to verify the **Skip to main content** link and focus rings.
+
+
+## 2026-12-19 — Tasks 8.1–8.5: AI Transparency, Security & Secret Audit, Open-Source Community Docs & Launch Kit
+- **What changed:** Built the public `/ai-transparency` page (`client/src/app/ai-transparency/page.tsx` + `page.test.tsx`) with a live `/api/health` Router Status badge, free-first provider chain table, disabled paid-adapter disclosure, and CV privacy/grounding guarantees. Added open-source governance files (`LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `.github/dependabot.yml`, `.github/ISSUE_TEMPLATE/bug_report.md`, `.github/ISSUE_TEMPLATE/feature_request.md`) and `docs/LAUNCH.md` (GitHub About/topics, social preview brief, and LinkedIn/Show HN launch drafts). Ran a tracked-file secret scan (0 `.env` files, 0 secrets) and full monorepo verification (`lint`, `typecheck`, **82/82 tests** across server & client, and `build` 27/27 routes). **All 8 Stages of `docs/ROADMAP.md` are now 100% complete!**
+- **Files:** `client/src/app/ai-transparency/page.tsx`, `client/src/app/ai-transparency/page.test.tsx`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `.github/dependabot.yml`, `.github/ISSUE_TEMPLATE/{bug_report,feature_request}.md`, `docs/LAUNCH.md`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Visit `/ai-transparency` to verify the live provider status badge and free-first architecture breakdown; review `docs/LAUNCH.md` when ready to push and announce on GitHub/LinkedIn/HN.

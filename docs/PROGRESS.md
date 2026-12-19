@@ -150,3 +150,9 @@
 - **Files:** `server/src/services/rag/retrieval.ts`, `server/tests/rag-retrieval.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Run `npm.cmd test --workspace=server` to confirm User A can never retrieve User B's CV chunks even when searching User B's exact keywords.
+
+## 2026-12-19 — Task R.5: Grounded Generation Helper with Delimited Context & Citations
+- **What changed:** Built `server/src/services/rag/grounded.ts` (`buildGroundedContext`, `generateGroundedAnswer`) wrapping retrieved chunks in sanitized `<untrusted_chunk id="...">` delimiters, returning `[chunkId]` inline citations + structured `citations` array, and responding with `"not found in your CV"` whenever supporting evidence is absent. Added tests in `server/tests/rag-grounded.test.ts`.
+- **Files:** `server/src/services/rag/grounded.ts`, `server/tests/rag-grounded.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Run `npm.cmd test --workspace=server` to verify grounded `[chunkId]` citations, `"not found in your CV"` behavior, and prompt-injection stripping inside retrieved chunks.

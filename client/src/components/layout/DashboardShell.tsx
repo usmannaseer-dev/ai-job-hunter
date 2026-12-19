@@ -16,6 +16,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { CvConsentBanner } from "@/components/privacy/CvConsentBanner";
+import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
@@ -97,9 +98,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </nav>
 
         <div className="mt-4 space-y-3 border-t border-slate-200 pt-4">
-          <div className="px-2">
-            <p className="truncate text-sm font-semibold text-slate-900">{user.name}</p>
-            <p className="truncate text-xs text-slate-500">{user.headline}</p>
+          <div className="flex items-center justify-between px-2">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-slate-900">{user.name}</p>
+              <p className="truncate text-xs text-slate-500">{user.headline}</p>
+            </div>
+            <ThemeSwitcher />
           </div>
           <Button
             variant="ghost"

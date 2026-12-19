@@ -50,10 +50,10 @@
 - [x] 4.9 Job clipper (bookmarklet or MV3 extension)
 
 ## Stage 5: Design
-- [ ] 5.1 Design tokens, font setup, component library in /components/ui
-- [ ] 5.2 8 light-first themes + theme switcher (no flash): Ivory & Indigo, Cocoa Brown & Cream, Crimson Red & Blush, Royal Purple & Lilac, Emerald & Mint, Ocean Teal & Sky, Sunset Orange & Peach, Rose Gold & Champagne
-- [ ] 5.3 Day/Night toggle (soft dusk night mode, not black)
-- [ ] 5.4 Redesign navbar, footer, auth, dashboard, job cards, Kanban, settings
+- [x] 5.1 Design tokens, font setup, component library in /components/ui
+- [x] 5.2 8 light-first themes + theme switcher (no flash): Ivory & Indigo, Cocoa Brown & Cream, Crimson Red & Blush, Royal Purple & Lilac, Emerald & Mint, Ocean Teal & Sky, Sunset Orange & Peach, Rose Gold & Champagne
+- [x] 5.3 Day/Night toggle (soft dusk night mode, not black)
+- [x] 5.4 Redesign navbar, footer, auth, dashboard, job cards, Kanban, settings
 
 ## Stage 6: Home Page (15 sections)
 - [ ] 6.1 Sections 1-5: animated hero, sources marquee, stats counters, problem vs solution, feature bento grid

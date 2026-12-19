@@ -180,3 +180,9 @@
 - **Files:** `server/src/services/ai/router.ts`, `server/src/services/rag/grounded.ts`, `client/src/components/privacy/CvConsentBanner.tsx`, `client/src/components/layout/DashboardShell.tsx`, `server/tests/rag-privacy-consent.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Upload a CV on a fresh account, verify the CV Privacy Consent banner appears in the dashboard offering **Keep CV 100% Local** vs **Allow External AI**, and confirm your choice persists in `/dashboard/settings`.
+
+## 2026-12-19 — Task 4.1: Grounded Resume Tailoring with Diff View
+- **What changed:** Built `POST /api/ai-tools/resume-diff/:jobId` (`server/src/services/aiFeatures.service.ts`, `aiFeatures.controller.ts`, `aiFeatures.routes.ts`) retrieving the user's own CV chunks via Stage 3R `hybridRetrieve`, generating grounded tailored bullets via `AiRouter` (`containsCvData: true`, zero-key fallback), and returning `original` vs `tailored` diff pairs with `[chunkId]` citations and `missingFromCv`. Updated `JobCard.tsx` to display the grounded diff view. Added test in `server/tests/ai-features-stage4.test.ts`.
+- **Files:** `server/src/services/aiFeatures.service.ts`, `server/src/controllers/aiFeatures.controller.ts`, `server/src/routes/{aiFeatures,index}.routes.ts`, `client/src/components/jobs/JobCard.tsx`, `server/tests/ai-features-stage4.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Open `/dashboard/jobs`, click **Tailor Resume Bullets** on any job, and inspect the inline red/green Original vs Tailored diff with CV chunk citations.

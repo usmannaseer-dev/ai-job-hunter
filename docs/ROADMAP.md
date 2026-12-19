@@ -39,7 +39,7 @@
 - [x] R.9 Local-only privacy mode and consent prompt before sending CV text to external providers
 
 ## Stage 4: AI Features (all use the router; CV-based ones use RAG from Stage 3R)
-- [ ] 4.1 Resume tailoring with grounded diff view
+- [x] 4.1 Resume tailoring with grounded diff view
 - [ ] 4.2 ATS keyword score and gap analysis
 - [ ] 4.3 Cover letter and follow-up email generator
 - [ ] 4.4 Job-description analyzer (red flags, seniority, salary estimate)

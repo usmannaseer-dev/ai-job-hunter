@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { getDbError, getDbStatus } from "../config/db.js";
 import adminRoutes from "./admin.routes.js";
+import aiFeaturesRoutes from "./aiFeatures.routes.js";
 import authRoutes from "./auth.routes.js";
 import chatRoutes from "./chat.routes.js";
 import contactRoutes from "./contact.routes.js";
@@ -23,6 +24,7 @@ router.get("/health", (_req, res) => {
 });
 
 router.use("/admin", adminRoutes);
+router.use("/ai-tools", aiFeaturesRoutes);
 router.use("/auth", authRoutes);
 router.use("/profile", profileRoutes);
 router.use("/jobs", jobsRoutes);

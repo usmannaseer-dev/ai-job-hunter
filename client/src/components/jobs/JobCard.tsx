@@ -20,6 +20,9 @@ export function JobCard({ job, onScore, onSave }: JobCardProps) {
   const [tailoring, setTailoring] = useState(false);
   const [matchDetail, setMatchDetail] = useState<MatchScoreDTO | null>(null);
   const [bullets, setBullets] = useState<string[]>([]);
+  const [diffs, setDiffs] = useState<
+    Array<{ original: string; tailored: string; citationChunkId: string | null }>
+  >([]);
   const [saved, setSaved] = useState(false);
   const [err, setErr] = useState<string | null>(null);
 
@@ -40,10 +43,18 @@ export function JobCard({ job, onScore, onSave }: JobCardProps) {
     setTailoring(true);
     setErr(null);
     try {
-      const res = await apiFetch<{ bullets: string[] }>(`/match/${job.id}/tailor-bullets`, {
+      const res = await apiFetch<{
+        bullets?: string[];
+        diffs?: Array<{ original: string; tailored: string; citationChunkId: string | null }>;
+      }>(`/ai-tools/resume-diff/${job.id}`, {
         method: "POST",
       });
-      setBullets(res.bullets);
+      if (Array.isArray(res.diffs) && res.diffs.length > 0) {
+        setDiffs(res.diffs);
+        setBullets([]);
+      } else if (Array.isArray(res.bullets)) {
+        setBullets(res.bullets);
+      }
     } catch (e) {
       setErr(e instanceof Error ? e.message : "Could not tailor resume bullets");
     } finally {
@@ -107,6 +118,23 @@ export function JobCard({ job, onScore, onSave }: JobCardProps) {
             {matchDetail.tailoredPitch && (
               <p className="text-slate-300">Pitch: {matchDetail.tailoredPitch}</p>
             )}
+          </div>
+        )}
+
+        {diffs.length > 0 && (
+          <div className="rounded-lg border border-emerald-200 bg-emerald-50/70 p-3 text-xs space-y-2">
+            <p className="font-semibold text-emerald-800">Grounded Resume Tailoring (Diff View)</p>
+            {diffs.map((d, i) => (
+              <div key={i} className="space-y-1 rounded-md border border-slate-200 bg-white p-2">
+                <p className="text-rose-700 line-through">- {d.original}</p>
+                <p className="font-medium text-emerald-800">+ {d.tailored}</p>
+                {d.citationChunkId && (
+                  <p className="font-mono text-[10px] text-slate-500">
+                    Grounded in CV chunk [{d.citationChunkId}]
+                  </p>
+                )}
+              </div>
+            ))}
           </div>
         )}
 

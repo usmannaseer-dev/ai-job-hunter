@@ -132,3 +132,9 @@
 - **Files:** `server/src/services/rag/embeddings.ts`, `server/src/controllers/adminAi.controller.ts`, `client/src/components/admin/AiProvidersPanel.tsx`, `server/tests/rag-embeddings.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Sign in as admin, visit `/admin`, and inspect the **Embedding Providers (RAG Vector Chain)** card confirming local embeddings are ready with zero keys and paid adapters require a user/admin key.
+
+## 2026-12-19 — Task R.2: RAG Chunking Pipeline, Documents/Chunks Schema & Storage Budget
+- **What changed:** Created `RagDocument` and `RagChunk` Mongoose schemas with `ownerId`, `sourceType`, `embeddingModel`, `embeddingDim`, TTL `expiresAt`, and MongoDB text index. Built heading-aware CV/document chunker (`server/src/services/rag/chunker.ts`, ~380-token chunks, 50-token overlap, per-doc caps) and Atlas M0 storage budget reporter (`server/src/services/rag/storageBudget.ts`). Added 2 tests in `server/tests/rag-chunking-storage.test.ts`.
+- **Files:** `server/src/models/{RagDocument,RagChunk}.ts`, `server/src/services/rag/{chunker,storageBudget}.ts`, `server/src/scripts/initDb.ts`, `server/tests/rag-chunking-storage.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Run `npm.cmd test --workspace=server` to verify CV heading chunking, model/dim storage, and Atlas M0 storage budget calculations.

@@ -10,6 +10,8 @@ import { ChatMessage } from "../models/ChatMessage.js";
 import { ContactMessage } from "../models/ContactMessage.js";
 import { Job } from "../models/Job.js";
 import { MatchScore } from "../models/MatchScore.js";
+import { RagChunk } from "../models/RagChunk.js";
+import { RagDocument } from "../models/RagDocument.js";
 import { RefreshToken } from "../models/RefreshToken.js";
 import { ScanRun } from "../models/ScanRun.js";
 import { User } from "../models/User.js";
@@ -27,6 +29,8 @@ const MODELS = [
   AiResponseCache,
   AiProviderConfig,
   AiCallLog,
+  RagDocument,
+  RagChunk,
 ];
 
 async function initDb() {

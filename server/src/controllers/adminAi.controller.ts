@@ -1,6 +1,6 @@
 import type { Request, Response } from "express";
 import { AiProviderConfig } from "../models/AiProviderConfig.js";
-import { listFreeAdapters } from "../services/ai/adapters/index.js";
+import { listAllAdapters } from "../services/ai/adapters/index.js";
 import { aiRouter } from "../services/ai/router.js";
 import type { AiProviderId } from "../services/ai/types.js";
 import { extractAuditContext, recordAuditEvent } from "../services/audit.service.js";
@@ -15,7 +15,7 @@ export const listAdminAiProviders = asyncHandler(async (_req: Request, res: Resp
   const health = aiRouter.getHealthStatus();
   const healthMap = new Map(health.providers.map((p) => [p.id, p]));
 
-  const providers = listFreeAdapters().map((adapter, index) => {
+  const providers = listAllAdapters().map((adapter, index) => {
     const saved = savedMap.get(adapter.id);
     const live = healthMap.get(adapter.id);
     return {
@@ -110,7 +110,7 @@ export const testAdminAiProvider = asyncHandler(async (req: Request, res: Respon
   if (!req.user) throw new HttpError(401, "Authentication required");
   const providerId = getParamString(req, "providerId") as AiProviderId;
 
-  const adapter = listFreeAdapters().find((a) => a.id === providerId);
+  const adapter = listAllAdapters().find((a) => a.id === providerId);
   if (!adapter) throw new HttpError(404, "AI provider not found");
 
   const saved = await AiProviderConfig.findOne({ providerId });

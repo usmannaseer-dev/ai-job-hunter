@@ -84,3 +84,9 @@
 - **Files:** `server/src/services/ai/{tokenBudget,sseHelper,router}.ts`, `server/tests/ai-budget-sse.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Run `npm.cmd test --workspace=server` to verify model tier selection, token trimming, and SSE chunk/done event framing.
+
+## 2026-12-19 — Task 2.8: Code-Only Paid AI Adapters (OpenAI & Anthropic)
+- **What changed:** Implemented `OpenAiPaidAdapter` (chat, streaming, embeddings) and `AnthropicPaidAdapter` (Messages API) using native `fetch` with zero extra SDKs. Both have `costTier: "paid"` and remain strictly disabled (`isConfigured() === false`, throws `503`) unless a user or admin explicitly supplies their own key. Registered them in `allAdapters` and `adminAi.controller.ts` while keeping `AiRouter` strictly free-first. Added 2 tests in `server/tests/ai-paid-adapters.test.ts`.
+- **Files:** `server/src/services/ai/adapters/{openai,anthropic}.adapter.ts`, `server/src/services/ai/adapters/index.ts`, `server/src/services/ai/router.ts`, `server/src/controllers/adminAi.controller.ts`, `server/tests/ai-paid-adapters.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None (zero paid keys in repo or `.env.example`).
+- **Manual test steps:** Run `npm.cmd test --workspace=server` to confirm paid adapters stay disabled by default and `AiRouter` falls back to `local-rule` with zero keys.

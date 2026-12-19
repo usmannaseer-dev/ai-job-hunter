@@ -5,7 +5,7 @@ import { AiResponseCache } from "../../models/AiResponseCache.js";
 import type { IUser } from "../../models/User.js";
 import { decryptSecretKey } from "../../utils/keyCrypto.js";
 import { decryptApiKey } from "../aiQuota.service.js";
-import { freeAdapters } from "./adapters/index.js";
+import { allAdapters } from "./adapters/index.js";
 import { CircuitBreakerRegistry, withExponentialBackoff } from "./circuitBreaker.js";
 import { fitToTokenBudget, selectModelTier } from "./tokenBudget.js";
 import type {
@@ -74,7 +74,7 @@ export class AiRouter {
   private killSwitchActive = false;
 
   constructor(initialAdapters?: AiProviderAdapter[]) {
-    const list = initialAdapters ?? Object.values(freeAdapters);
+    const list = initialAdapters ?? Object.values(allAdapters);
     for (const adapter of list) {
       this.adapters.set(adapter.id, adapter);
     }

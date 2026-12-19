@@ -128,6 +128,23 @@ export default function SettingsPage() {
     }
   };
 
+  const handleDeleteResume = async () => {
+    setSaving(true);
+    setStatusMessage(null);
+    try {
+      const data = await apiFetch<{ user: UserProfile }>("/profile/resume", {
+        method: "DELETE",
+      });
+      setUser(data.user);
+      setResumeText("");
+      setStatusMessage("Deleted your CV text and uploaded file metadata.");
+    } catch (err) {
+      setStatusMessage(err instanceof Error ? err.message : "Failed to delete CV");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const handleSavePersonalProviderKey = async () => {
     if (!providerKeyInput.trim()) return;
     setSaving(true);
@@ -264,18 +281,37 @@ export default function SettingsPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>Upload Resume (PDF or TXT)</CardTitle>
+          <CardTitle>Upload Resume (PDF, DOCX, or TXT)</CardTitle>
           <CardDescription>
-            Automatically extracts text and merges detected technical skills into your profile.
+            Optional. Extracts text locally and merges detected technical skills into your editable
+            profile below.
           </CardDescription>
         </CardHeader>
         <CardContent className="flex flex-wrap items-center gap-4">
           <label className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl border border-slate-300 bg-white px-4 text-sm font-semibold text-slate-800 hover:bg-slate-50">
             <Upload className="h-4 w-4 text-indigo-600" />
             Choose Resume File
-            <input type="file" accept=".pdf,.txt" onChange={handleResumeUpload} className="hidden" />
+            <input
+              type="file"
+              accept=".pdf,.docx,.txt"
+              onChange={handleResumeUpload}
+              className="hidden"
+            />
           </label>
           {user?.resumeFileName && <Badge variant="success">Uploaded: {user.resumeFileName}</Badge>}
+          {(user?.resumeText || user?.resumeFileName) && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={saving}
+              onClick={() => void handleDeleteResume()}
+              className="border-rose-200 text-rose-700 hover:bg-rose-50"
+            >
+              <Trash2 className="h-4 w-4" />
+              Delete my CV
+            </Button>
+          )}
         </CardContent>
       </Card>
 

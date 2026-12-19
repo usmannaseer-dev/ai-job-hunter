@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { encryptApiKey } from "../services/aiQuota.service.js";
 import { extractAuditContext, recordAuditEvent } from "../services/audit.service.js";
-import { parseResumeBuffer } from "../services/resume.service.js";
+import { parseResumeBuffer, sanitizeResumeFileName } from "../services/resume.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { HttpError } from "../utils/HttpError.js";
 import { encryptSecretKey, maskApiKey } from "../utils/keyCrypto.js";
@@ -60,11 +60,12 @@ export const updateProfile = asyncHandler(async (req: Request, res: Response) =>
 export const uploadResume = asyncHandler(async (req: Request, res: Response) => {
   if (!req.user) throw new HttpError(401, "Authentication required");
   const file = req.file;
-  if (!file) throw new HttpError(400, "Resume file (PDF or TXT) is required");
+  if (!file) throw new HttpError(400, "Resume file (PDF, DOCX, or TXT) is required");
 
-  const { text, extractedSkills } = await parseResumeBuffer(file.buffer, file.mimetype);
+  const safeName = sanitizeResumeFileName(file.originalname);
+  const { text, extractedSkills } = await parseResumeBuffer(file.buffer, file.mimetype, safeName);
   req.user.resumeText = text;
-  req.user.resumeFileName = file.originalname;
+  req.user.resumeFileName = safeName;
   if (extractedSkills.length > 0) {
     req.user.skills = Array.from(new Set([...req.user.skills, ...extractedSkills]));
   }
@@ -74,6 +75,21 @@ export const uploadResume = asyncHandler(async (req: Request, res: Response) => 
     user: toUserView(req.user),
     extractedSkills,
   });
+});
+
+export const deleteResume = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) throw new HttpError(401, "Authentication required");
+  req.user.resumeText = "";
+  req.user.resumeFileName = undefined;
+  await req.user.save();
+
+  await recordAuditEvent({
+    userId: String(req.user._id),
+    action: "profile.cv.deleted",
+    context: extractAuditContext(req),
+  });
+
+  res.json({ user: toUserView(req.user) });
 });
 
 export const savePersonalAiKey = asyncHandler(async (req: Request, res: Response) => {

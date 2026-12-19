@@ -120,6 +120,6 @@ describe("Express Security Hardening (Task 1.2)", () => {
         contentType: "application/octet-stream",
       });
     expect(badUpload.status).toBe(400);
-    expect(badUpload.body.error).toMatch(/Only PDF or plain text/i);
+    expect(badUpload.body.error).toMatch(/Only PDF, DOCX, or plain text/i);
   });
 });

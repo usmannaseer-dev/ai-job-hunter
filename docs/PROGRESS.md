@@ -114,3 +114,9 @@
 - **Files:** `server/src/routes/jobs.routes.ts`, `server/src/controllers/jobs.controller.ts`, `client/src/hooks/useJobs.ts`, `client/src/app/dashboard/jobs/page.tsx`, `server/tests/job-filters.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Open `/dashboard/jobs`, test keyword search, Source selector (all 7 boards), Remote Region, Posted Within (`24h`/`7d`/`14d`/`30d`), and Next/Previous pagination.
+
+## 2026-12-19 — Task 3.4: Optional CV Upload (PDF/DOCX), Editable Profile & Delete-My-CV
+- **What changed:** Added zero-dependency native `.docx` ZIP/XML extractor (`extractDocxXmlText` via Node built-in `zlib`) and filename sanitization in `resume.service.ts`. Extended `multer` filter and `/dashboard/settings` upload input to accept `.pdf`, `.docx`, and `.txt`. Added `DELETE /api/profile/resume` (clearing `resumeText`/`resumeFileName` and recording `profile.cv.deleted` audit log) plus a **Delete my CV** button in Settings. Added integration tests in `server/tests/cv-upload-delete.test.ts`.
+- **Files:** `server/src/services/resume.service.ts`, `server/src/models/AuditLog.ts`, `server/src/routes/profile.routes.ts`, `server/src/controllers/profile.controller.ts`, `client/src/app/dashboard/settings/page.tsx`, `server/tests/{cv-upload-delete,security-hardening}.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Open `/dashboard/settings`, upload a `.pdf` or `.docx` resume, verify extracted skills populate your editable profile, then click **Delete my CV** and confirm CV text and filename are cleared.

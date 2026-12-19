@@ -7,7 +7,11 @@ import { validate } from "../middlewares/validate.js";
 
 import { HttpError } from "../utils/HttpError.js";
 
-const ALLOWED_RESUME_MIMES = new Set(["application/pdf", "text/plain"]);
+const ALLOWED_RESUME_MIMES = new Set([
+  "application/pdf",
+  "text/plain",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+]);
 
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -15,12 +19,12 @@ const upload = multer({
   fileFilter(_req, file, callback) {
     const ext = file.originalname.toLowerCase();
     const okMime = ALLOWED_RESUME_MIMES.has(file.mimetype);
-    const okExt = ext.endsWith(".pdf") || ext.endsWith(".txt");
+    const okExt = ext.endsWith(".pdf") || ext.endsWith(".docx") || ext.endsWith(".txt");
     if (okMime || okExt) {
       callback(null, true);
       return;
     }
-    callback(new HttpError(400, "Only PDF or plain text (.txt) resume files are allowed"));
+    callback(new HttpError(400, "Only PDF, DOCX, or plain text (.txt) resume files are allowed"));
   },
 });
 
@@ -65,5 +69,6 @@ router.delete(
   profileController.deletePersonalAiKey
 );
 router.post("/resume", upload.single("resume"), profileController.uploadResume);
+router.delete("/resume", profileController.deleteResume);
 
 export default router;

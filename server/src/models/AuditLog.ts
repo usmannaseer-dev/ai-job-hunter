@@ -14,6 +14,7 @@ export type AuditAction =
   | "auth.account.delete_failed"
   | "profile.byok.updated"
   | "profile.byok.cleared"
+  | "profile.cv.deleted"
   | "admin.role.updated"
   | "admin.ai_provider.updated"
   | "admin.ai_provider.tested"

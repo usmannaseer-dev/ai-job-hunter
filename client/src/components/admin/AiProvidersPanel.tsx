@@ -43,8 +43,18 @@ interface AiMetricsSummary {
   byErrorClass: Array<{ errorClass: string; count: number }>;
 }
 
+interface AdminEmbeddingProvider {
+  providerId: string;
+  name: string;
+  docsUrl: string;
+  costTier: "free" | "paid";
+  defaultModel: string;
+  configured: boolean;
+}
+
 export function AiProvidersPanel() {
   const [providers, setProviders] = useState<AdminAiProvider[]>([]);
+  const [embeddingProviders, setEmbeddingProviders] = useState<AdminEmbeddingProvider[]>([]);
   const [metrics, setMetrics] = useState<AiMetricsSummary | null>(null);
   const [killSwitchActive, setKillSwitchActive] = useState(false);
   const [keyDrafts, setKeyDrafts] = useState<Record<string, string>>({});
@@ -58,11 +68,13 @@ export function AiProvidersPanel() {
         apiFetch<{
           killSwitchActive: boolean;
           providers: AdminAiProvider[];
+          embeddingProviders?: AdminEmbeddingProvider[];
         }>("/admin/ai-providers"),
         apiFetch<AiMetricsSummary>("/admin/ai-metrics").catch(() => null),
       ]);
       setKillSwitchActive(data.killSwitchActive);
       setProviders(data.providers);
+      setEmbeddingProviders(data.embeddingProviders ?? []);
       if (metricsRes && Array.isArray(metricsRes.byProvider)) {
         setMetrics(metricsRes);
       }
@@ -286,6 +298,41 @@ export function AiProvidersPanel() {
             );
           })}
         </div>
+
+        {embeddingProviders.length > 0 && (
+          <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-2.5">
+            <div>
+              <h3 className="text-sm font-semibold text-slate-900">
+                Embedding Providers (RAG Vector Chain)
+              </h3>
+              <p className="text-xs text-slate-500">
+                Local embeddings run free by default with zero keys. Paid adapters stay disabled
+                until a user or admin provides a key.
+              </p>
+            </div>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {embeddingProviders.map((ep) => (
+                <div
+                  key={ep.providerId}
+                  className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs"
+                >
+                  <div>
+                    <p className="font-semibold text-slate-900">{ep.name}</p>
+                    <p className="font-mono text-[11px] text-slate-500">{ep.defaultModel}</p>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <Badge variant={ep.costTier === "free" ? "success" : "secondary"}>
+                      {ep.costTier}
+                    </Badge>
+                    <Badge variant={ep.configured ? "default" : "warning"}>
+                      {ep.configured ? "ready" : "key needed"}
+                    </Badge>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {metrics && (
           <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">

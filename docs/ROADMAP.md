@@ -28,7 +28,7 @@
 - [x] 3.5 Match scoring and recommendations using the profile
 
 ## Stage 3R: RAG (read docs/AI_ARCHITECTURE.md first)
-- [ ] R.1 Embedding provider chain: local Transformers.js model + free API + optional paid adapters; admin "Embedding Providers" section
+- [x] R.1 Embedding provider chain: local Transformers.js model + free API + optional paid adapters; admin "Embedding Providers" section
 - [ ] R.2 Chunking pipeline, documents/chunks schema, ownerId + TTL indexes, storage budget report
 - [ ] R.3 Index CV on upload and jobs on sync; re-index when the embedding model changes; delete-my-CV removes vectors
 - [ ] R.4 Hybrid retrieval (keyword + vector, reciprocal rank fusion, MMR), per-user isolation tests

@@ -126,3 +126,9 @@
 - **Files:** `server/src/services/recommendations.service.ts`, `server/src/controllers/jobs.controller.ts`, `server/src/routes/jobs.routes.ts`, `server/tests/job-recommendations.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Sign in, set your skills and minimum salary in `/dashboard/settings`, and call `GET /api/jobs/recommendations` to verify ranked jobs with matched/missing skills and explanation reasons (works with zero AI keys).
+
+## 2026-12-19 — Task R.1: Embedding Provider Chain & Admin Embedding Providers Section
+- **What changed:** Built `server/src/services/rag/embeddings.ts` implementing the local-first embedding chain: `LocalTransformersEmbeddingAdapter` (optional dynamic Transformers.js MiniLM loader with zero-key 256-dim deterministic word+trigram float32 fallback), free `GeminiEmbeddingAdapter`, and code-only paid adapters (`OpenAiEmbeddingAdapter`, `CohereEmbeddingAdapter`, `VoyageEmbeddingAdapter`) disabled until a key is explicitly supplied. Exposed `embeddingProviders` in `GET /api/admin/ai-providers` and added the **Embedding Providers (RAG Vector Chain)** section to `AiProvidersPanel`. Added tests in `server/tests/rag-embeddings.test.ts`.
+- **Files:** `server/src/services/rag/embeddings.ts`, `server/src/controllers/adminAi.controller.ts`, `client/src/components/admin/AiProvidersPanel.tsx`, `server/tests/rag-embeddings.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Sign in as admin, visit `/admin`, and inspect the **Embedding Providers (RAG Vector Chain)** card confirming local embeddings are ready with zero keys and paid adapters require a user/admin key.

@@ -4,6 +4,7 @@ import { AiProviderConfig } from "../models/AiProviderConfig.js";
 import { listAllAdapters } from "../services/ai/adapters/index.js";
 import { aiRouter } from "../services/ai/router.js";
 import type { AiProviderId } from "../services/ai/types.js";
+import { listEmbeddingAdapters } from "../services/rag/embeddings.js";
 import { extractAuditContext, recordAuditEvent } from "../services/audit.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { HttpError } from "../utils/HttpError.js";
@@ -44,10 +45,20 @@ export const listAdminAiProviders = asyncHandler(async (_req: Request, res: Resp
 
   providers.sort((a, b) => a.priority - b.priority);
 
+  const embeddingProviders = listEmbeddingAdapters().map((adapter) => ({
+    providerId: adapter.id,
+    name: adapter.name,
+    docsUrl: adapter.docsUrl,
+    costTier: adapter.costTier,
+    defaultModel: adapter.defaultModel,
+    configured: adapter.isConfigured(),
+  }));
+
   res.json({
     killSwitchActive: health.killSwitchActive,
     hostAiMode: health.hostAiMode,
     providers,
+    embeddingProviders,
   });
 });
 

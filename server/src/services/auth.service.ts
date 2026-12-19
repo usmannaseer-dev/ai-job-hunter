@@ -2,6 +2,9 @@ import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import jwt, { type SignOptions } from "jsonwebtoken";
 import { env } from "../config/env.js";
+import { Application } from "../models/Application.js";
+import { ChatMessage } from "../models/ChatMessage.js";
+import { MatchScore } from "../models/MatchScore.js";
 import { RefreshToken } from "../models/RefreshToken.js";
 import { User, type IUser } from "../models/User.js";
 import { HttpError } from "../utils/HttpError.js";
@@ -250,4 +253,41 @@ export async function getUserById(id: string): Promise<IUser> {
   const user = await User.findById(id);
   if (!user) throw new HttpError(404, "User not found");
   return user;
+}
+
+export async function deleteUserAccount(
+  user: IUser,
+  password: string,
+  auditContext?: AuditContext
+): Promise<void> {
+  if (user.email.toLowerCase() === "demo@aijobhunter.dev") {
+    throw new HttpError(403, "The shared demo account cannot be deleted");
+  }
+
+  const valid = await bcrypt.compare(password, user.passwordHash);
+  if (!valid) {
+    await recordAuditEvent({
+      userId: String(user._id),
+      action: "auth.account.delete_failed",
+      context: auditContext,
+      metadata: { reason: "invalid_password" },
+    });
+    throw new HttpError(401, "Incorrect password");
+  }
+
+  const userId = user._id;
+  // Stage 3R note: extend this cascade to remove RAG documents/chunks filtered by ownerId.
+  await Promise.all([
+    Application.deleteMany({ userId }),
+    MatchScore.deleteMany({ userId }),
+    ChatMessage.deleteMany({ userId }),
+    RefreshToken.deleteMany({ userId }),
+    User.deleteOne({ _id: userId }),
+  ]);
+
+  await recordAuditEvent({
+    action: "auth.account.deleted",
+    context: auditContext,
+    metadata: { deletedUserId: String(userId) },
+  });
 }

@@ -7,6 +7,7 @@ import {
   ACCESS_TOKEN_TTL_MS,
   REFRESH_TOKEN_TTL_MS,
   createRefreshSession,
+  deleteUserAccount,
   loginUser,
   logoutAllDevices,
   registerUser,
@@ -105,6 +106,13 @@ export const logout = asyncHandler(async (req: Request, res: Response) => {
 export const logoutAll = asyncHandler(async (req: Request, res: Response) => {
   if (!req.user) throw new HttpError(401, "Authentication required");
   await logoutAllDevices(String(req.user._id), extractAuditContext(req));
+  clearSessionCookies(res);
+  res.json({ ok: true });
+});
+
+export const deleteAccount = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) throw new HttpError(401, "Authentication required");
+  await deleteUserAccount(req.user, req.body.password as string, extractAuditContext(req));
   clearSessionCookies(res);
   res.json({ ok: true });
 });

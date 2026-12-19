@@ -6,7 +6,7 @@
 - [x] 1.3 CSRF protection, password hashing review, login lockout, audit-log collection (TTL)
 - [x] 1.4 30-day persistent login: access token + rotating hashed refresh token, logout, logout-all-devices
 - [x] 1.5 RBAC (user/admin), IDOR fixes on every query, admin seeded from env, basic /admin page
-- [ ] 1.6 Delete account with password confirm and cascade deletion
+- [x] 1.6 Delete account with password confirm and cascade deletion
 - [ ] 1.7 Next.js middleware.ts route protection and security headers
 
 ## Stage 2: AI Layer (free first)

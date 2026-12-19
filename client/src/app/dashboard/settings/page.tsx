@@ -23,6 +23,10 @@ export default function SettingsPage() {
   const [geminiApiKey, setGeminiApiKey] = useState("");
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [deletePassword, setDeletePassword] = useState("");
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!user) return;
@@ -113,6 +117,31 @@ export default function SettingsPage() {
       setStatusMessage(`Parsed ${file.name} and detected ${data.extractedSkills.length} skills.`);
     } catch (err) {
       setStatusMessage(err instanceof Error ? err.message : "Resume upload failed");
+    }
+  };
+
+  const handleDeleteAccount = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (deleteConfirmText !== "DELETE") {
+      setDeleteError('Type "DELETE" in the confirmation box to proceed.');
+      return;
+    }
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await apiFetch("/auth/account", {
+        method: "DELETE",
+        body: JSON.stringify({
+          password: deletePassword,
+          confirmation: "DELETE",
+        }),
+      });
+      setUser(null);
+      window.location.assign("/");
+    } catch (err) {
+      setDeleteError(err instanceof Error ? err.message : "Failed to delete account");
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -274,6 +303,56 @@ export default function SettingsPage() {
             <Button type="submit" disabled={saving}>
               <Save className="h-4 w-4" />
               {saving ? "Saving..." : "Save Profile"}
+            </Button>
+          </form>
+        </CardContent>
+      </Card>
+
+      <Card className="border-rose-200 bg-rose-50/40">
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-rose-700">
+            <Trash2 className="h-4 w-4" />
+            Danger Zone — Delete Account
+          </CardTitle>
+          <CardDescription>
+            Permanently delete your account, saved applications, match scores, chat history, and
+            active sessions. This action cannot be undone.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleDeleteAccount} className="space-y-3">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label htmlFor="deleteConfirm">Type DELETE to confirm</Label>
+                <Input
+                  id="deleteConfirm"
+                  value={deleteConfirmText}
+                  onChange={(e) => setDeleteConfirmText(e.target.value)}
+                  placeholder="DELETE"
+                  autoComplete="off"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="deletePassword">Current Password</Label>
+                <Input
+                  id="deletePassword"
+                  type="password"
+                  value={deletePassword}
+                  onChange={(e) => setDeletePassword(e.target.value)}
+                  placeholder="Enter your password"
+                  autoComplete="current-password"
+                />
+              </div>
+            </div>
+            {deleteError && <p className="text-xs text-rose-600">{deleteError}</p>}
+            <Button
+              type="submit"
+              variant="outline"
+              disabled={deleting || deleteConfirmText !== "DELETE" || !deletePassword}
+              className="border-rose-300 text-rose-700 hover:bg-rose-100"
+            >
+              <Trash2 className="h-4 w-4" />
+              {deleting ? "Deleting Account..." : "Permanently Delete Account"}
             </Button>
           </form>
         </CardContent>

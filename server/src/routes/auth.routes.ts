@@ -16,6 +16,11 @@ const loginSchema = z.object({
   password: z.string().min(1).max(128),
 });
 
+const deleteAccountSchema = z.object({
+  password: z.string().min(1).max(128),
+  confirmation: z.literal("DELETE"),
+});
+
 const router = Router();
 
 router.get("/csrf", authController.getCsrfToken);
@@ -25,6 +30,13 @@ router.post("/demo", authRateLimiter, authController.demoLogin);
 router.post("/refresh", authRateLimiter, authController.refreshSession);
 router.post("/logout", authController.logout);
 router.post("/logout-all", authenticate, authController.logoutAll);
+router.delete(
+  "/account",
+  authenticate,
+  authRateLimiter,
+  validate({ body: deleteAccountSchema }),
+  authController.deleteAccount
+);
 router.get("/me", authenticate, authController.me);
 
 export default router;

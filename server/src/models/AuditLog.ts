@@ -10,6 +10,8 @@ export type AuditAction =
   | "auth.refresh"
   | "auth.refresh.reuse_detected"
   | "auth.demo"
+  | "auth.account.deleted"
+  | "auth.account.delete_failed"
   | "profile.byok.updated"
   | "profile.byok.cleared"
   | "admin.role.updated"

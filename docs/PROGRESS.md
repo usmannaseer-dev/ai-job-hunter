@@ -42,3 +42,9 @@
 - **Files:** `client/src/middleware.ts`, `client/src/middleware.test.ts`, `client/next.config.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Open `/dashboard` in an incognito window and verify redirect to `/login?next=%2Fdashboard`; inspect response headers in DevTools Network tab to verify `Content-Security-Policy`, `X-Frame-Options: DENY`, and `X-Robots-Tag: noindex, nofollow`.
+
+## 2026-12-19 — Task 2.1: Competitor Research & Product Strategy
+- **What changed:** Benchmarked AI Job Hunter against Teal, Simplify, Huntr, Jobscan, Careerflow, and Welcome to the Jungle (Otta) in `docs/RESEARCH.md`, including a full feature matrix, zero-cost/grounded-RAG differentiators, and a P0–P2 prioritized roadmap aligned to Stages 2–8.
+- **Files:** `docs/RESEARCH.md` (created), `docs/ROADMAP.md` (ticked 2.1), `docs/PROGRESS.md` (updated).
+- **New env vars:** None.
+- **Manual test steps:** Review `docs/RESEARCH.md` to confirm feature priorities before Stage 2 implementation.

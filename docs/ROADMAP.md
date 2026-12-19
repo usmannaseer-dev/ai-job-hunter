@@ -10,7 +10,7 @@
 - [x] 1.7 Next.js middleware.ts route protection and security headers
 
 ## Stage 2: AI Layer (free first)
-- [ ] 2.1 Competitor research summary -> docs/RESEARCH.md (feature matrix + prioritized roadmap)
+- [x] 2.1 Competitor research summary -> docs/RESEARCH.md (feature matrix + prioritized roadmap)
 - [ ] 2.2 Provider interface + adapters (Gemini, Groq, OpenRouter free models, Cloudflare Workers AI, Hugging Face) + rule-based fallback
 - [ ] 2.3 Router: fallback chain, backoff, circuit breaker, response cache (TTL), quotas, kill switch
 - [ ] 2.4 Admin "AI Providers" page: add/rotate/delete encrypted keys (masked), test connection, priority, usage stats

@@ -10,13 +10,41 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Badge } from "@/components/ui/badge";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://ai-job-hunter-psi-ten.vercel.app";
+
+const HOME_JSON_LD = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "AI Job Hunter & Career Intelligence Platform",
+  applicationCategory: "BusinessApplication",
+  operatingSystem: "Web",
+  url: SITE_URL,
+  offers: {
+    "@type": "Offer",
+    price: "0",
+    priceCurrency: "USD",
+  },
+  description:
+    "Open-source, 100% free-tier remote job discovery, grounded CV tailoring, hybrid RAG search, and Kanban interview prep for Senior Software Engineers.",
+};
+
 export default function LandingPage() {
   return (
     <GsapAnimator>
       <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] transition-colors">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-indigo-600 focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:shadow-lg"
+        >
+          Skip to main content
+        </a>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(HOME_JSON_LD) }}
+        />
         <SiteHeader />
 
-        <main>
+        <main id="main-content">
           {/* Section 1: Editorial Light Split Hero */}
           <section className="relative overflow-hidden bg-editorial-grid">
             <div className="pointer-events-none absolute inset-x-0 -top-24 mx-auto h-72 max-w-4xl rounded-full bg-indigo-200/40 blur-3xl" />

@@ -62,10 +62,10 @@
 - [x] 6.4 GSAP + ScrollTrigger + Lenis + page transitions with reduced-motion and mobile fallbacks
 
 ## Stage 7: Performance and SEO
-- [ ] 7.1 Performance pass: code-splitting, images, fonts, bundle analysis, Lighthouse report
-- [ ] 7.2 Metadata, OG images, JSON-LD, sitemap, robots, manifest, noindex private routes
-- [ ] 7.3 Programmatic SEO pages (/remote-jobs/react etc.) with unique content
-- [ ] 7.4 Accessibility pass to 100
+- [x] 7.1 Performance pass: code-splitting, images, fonts, bundle analysis, Lighthouse report
+- [x] 7.2 Metadata, OG images, JSON-LD, sitemap, robots, manifest, noindex private routes
+- [x] 7.3 Programmatic SEO pages (/remote-jobs/react etc.) with unique content
+- [x] 7.4 Accessibility pass to 100
 
 ## Stage 8: Quality and Launch
 - [ ] 8.1 Tests: prompt-injection, hallucination check, auth/IDOR, rate limits (Vitest)

@@ -139,3 +139,10 @@
 [data-mode="dusk"] .bg-editorial-grid {
   background-image: radial-gradient(rgba(226, 232, 240, 0.12) 1px, transparent 1px);
 }
+
+
+/* Accessible keyboard focus indicator across all 8 light-first themes + soft dusk mode */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}

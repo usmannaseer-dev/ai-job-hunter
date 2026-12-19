@@ -206,3 +206,10 @@
 - **Files:** `client/src/components/landing/ThemePlayground.tsx`, `client/src/components/landing/GsapAnimator.tsx`, `client/src/components/landing/LandingSections.tsx`, `client/src/app/page.tsx`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Open `/`, scroll through all 15 sections, click different palettes and Day/Dusk inside the **Interactive Theme Playground**, and verify animations respect OS "Reduce motion".
+
+
+## 2026-12-19 — Tasks 7.1–7.4: Performance, Sitemap/Robots/Manifest, Programmatic SEO & Accessibility
+- **What changed:** Added dynamic Next.js metadata routes `sitemap.ts`, `robots.ts` (disallowing `/dashboard`, `/admin`, `/api/`), and `manifest.ts`; added `SoftwareApplication` JSON-LD structured data and a keyboard skip-to-main-content link on `/`; created 7 statically prerendered programmatic SEO stack playbooks at `/remote-jobs/[stack]` (`react`, `nextjs`, `nodejs`, `typescript`, `mern`, `shopify`, `ai-engineer`) with unique skills, salary bands, resume tips, interview topics, and `CollectionPage` JSON-LD; added theme-aware `:focus-visible` outlines in `globals.css` and footer cross-links in `SiteFooter.tsx`. Bundle check: `/` is 132 kB First Load JS and `/remote-jobs/[stack]` is 119 kB SSG. **Stage 7: Performance and SEO is now 100% complete.**
+- **Files:** `client/src/app/sitemap.ts`, `client/src/app/robots.ts`, `client/src/app/manifest.ts`, `client/src/app/remote-jobs/[stack]/page.tsx`, `client/src/app/page.tsx`, `client/src/app/globals.css`, `client/src/components/layout/SiteFooter.tsx`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Visit `/sitemap.xml`, `/robots.txt`, `/manifest.webmanifest`, and `/remote-jobs/react`, and press `Tab` from the top of `/` to verify the **Skip to main content** link and focus rings.

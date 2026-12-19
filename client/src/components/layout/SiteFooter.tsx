@@ -53,6 +53,21 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/ai-transparency" className="hover:text-indigo-600">
+                AI Transparency
+              </Link>
+            </li>
+            <li>
+              <Link href="/remote-jobs/react" className="hover:text-indigo-600">
+                Remote React Jobs
+              </Link>
+            </li>
+            <li>
+              <Link href="/remote-jobs/nextjs" className="hover:text-indigo-600">
+                Remote Next.js Jobs
+              </Link>
+            </li>
+            <li>
               <Link href="/contact" className="hover:text-indigo-600">
                 Contact Us
               </Link>

@@ -5,9 +5,23 @@ import * as profileController from "../controllers/profile.controller.js";
 import { authenticate } from "../middlewares/auth.js";
 import { validate } from "../middlewares/validate.js";
 
+import { HttpError } from "../utils/HttpError.js";
+
+const ALLOWED_RESUME_MIMES = new Set(["application/pdf", "text/plain"]);
+
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 5 * 1024 * 1024 },
+  limits: { fileSize: 5 * 1024 * 1024, files: 1 },
+  fileFilter(_req, file, callback) {
+    const ext = file.originalname.toLowerCase();
+    const okMime = ALLOWED_RESUME_MIMES.has(file.mimetype);
+    const okExt = ext.endsWith(".pdf") || ext.endsWith(".txt");
+    if (okMime || okExt) {
+      callback(null, true);
+      return;
+    }
+    callback(new HttpError(400, "Only PDF or plain text (.txt) resume files are allowed"));
+  },
 });
 
 const updateProfileSchema = z.object({

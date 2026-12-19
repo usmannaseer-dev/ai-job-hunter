@@ -5,6 +5,7 @@ import { importJobFromUrl } from "../services/jobImport.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { HttpError } from "../utils/HttpError.js";
 import { getParamString } from "../utils/params.js";
+import { escapeRegex } from "../utils/ssrf.js";
 import { toJobView } from "../views/job.view.js";
 
 export const listJobs = asyncHandler(async (req: Request, res: Response) => {
@@ -20,14 +21,15 @@ export const listJobs = asyncHandler(async (req: Request, res: Response) => {
 
   const filter: Record<string, unknown> = {};
   if (q) {
+    const safeQ = escapeRegex(q);
     filter.$or = [
-      { title: { $regex: q, $options: "i" } },
-      { company: { $regex: q, $options: "i" } },
-      { tags: { $regex: q, $options: "i" } },
+      { title: { $regex: safeQ, $options: "i" } },
+      { company: { $regex: safeQ, $options: "i" } },
+      { tags: { $regex: safeQ, $options: "i" } },
     ];
   }
   if (source) filter.source = source;
-  if (tag) filter.tags = { $regex: tag, $options: "i" };
+  if (tag) filter.tags = { $regex: escapeRegex(tag), $options: "i" };
   if (remoteRegion) filter.remoteRegion = remoteRegion;
   if (remote) filter.isRemote = true;
   if (Number.isFinite(minSalary) && minSalary > 0) {

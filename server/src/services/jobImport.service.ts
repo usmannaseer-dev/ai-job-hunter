@@ -3,6 +3,7 @@ import { Application } from "../models/Application.js";
 import { Job, type IJob } from "../models/Job.js";
 import type { IUser } from "../models/User.js";
 import { HttpError } from "../utils/HttpError.js";
+import { assertPublicResolvedHost, assertSafePublicUrl } from "../utils/ssrf.js";
 import { scoreJobForUser } from "./aiMatch.service.js";
 import { extractSkillsFromText } from "./resume.service.js";
 import { computeJobFingerprint } from "./scan.service.js";
@@ -10,12 +11,29 @@ import { extractRemoteRegion, parseSalaryRange, stripHtml } from "./sources/type
 
 export type HtmlPageFetcher = (url: string) => Promise<string>;
 
+const MAX_IMPORT_HTML_BYTES = 1_000_000;
+
 const defaultPageFetcher: HtmlPageFetcher = async (url) => {
-  const res = await fetch(url, {
+  const parsed = assertSafePublicUrl(url);
+  await assertPublicResolvedHost(parsed.hostname);
+
+  const res = await fetch(parsed.toString(), {
     headers: { "User-Agent": "AI-Job-Hunter/1.0" },
+    redirect: "error",
+    signal: AbortSignal.timeout(8000),
   });
   if (!res.ok) throw new HttpError(400, `Could not fetch job URL (HTTP ${res.status})`);
-  return res.text();
+
+  const contentLength = Number(res.headers.get("content-length") ?? 0);
+  if (Number.isFinite(contentLength) && contentLength > MAX_IMPORT_HTML_BYTES) {
+    throw new HttpError(413, "Job page is too large to import");
+  }
+
+  const text = await res.text();
+  if (Buffer.byteLength(text, "utf8") > MAX_IMPORT_HTML_BYTES) {
+    return text.slice(0, MAX_IMPORT_HTML_BYTES);
+  }
+  return text;
 };
 
 let activePageFetcher: HtmlPageFetcher = defaultPageFetcher;
@@ -57,6 +75,7 @@ export async function importJobFromUrl(input: {
   url: string;
   autoScore?: boolean;
 }): Promise<{ job: IJob; applicationId: string; matchScore: number | null }> {
+  assertSafePublicUrl(input.url);
   const html = await activePageFetcher(input.url);
   const description = stripHtml(html);
   const { title, company } = extractTitleAndCompany(html, input.url);

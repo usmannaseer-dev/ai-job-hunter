@@ -55,4 +55,15 @@ if (!parsed.success) {
   throw new Error("Invalid environment configuration");
 }
 
+if (parsed.data.NODE_ENV === "production") {
+  const rawJwt = process.env.JWT_SECRET?.trim() ?? "";
+  const rawScan = process.env.SCAN_SECRET?.trim() ?? "";
+  if (rawJwt.length < 32) {
+    throw new Error("JWT_SECRET must be set to at least 32 characters in production");
+  }
+  if (rawScan.length < 16) {
+    throw new Error("SCAN_SECRET must be set to at least 16 characters in production");
+  }
+}
+
 export const env = parsed.data;

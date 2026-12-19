@@ -2,7 +2,7 @@
 
 ## Stage 1: Security and Accounts
 - [x] 1.1 Audit repo: security review, dependency audit, list findings in docs/AUDIT.md (no code changes)
-- [ ] 1.2 Express hardening: helmet/CSP, strict CORS, rate limits, mongo-sanitize, hpp, Zod, central error handler
+- [x] 1.2 Express hardening: helmet/CSP, strict CORS, rate limits, mongo-sanitize, hpp, Zod, central error handler
 - [ ] 1.3 CSRF protection, password hashing review, login lockout, audit-log collection (TTL)
 - [ ] 1.4 30-day persistent login: access token + rotating hashed refresh token, logout, logout-all-devices
 - [ ] 1.5 RBAC (user/admin), IDOR fixes on every query, admin seeded from env, basic /admin page

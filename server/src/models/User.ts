@@ -22,6 +22,7 @@ export interface IUser extends Document {
   aiCallsToday: number;
   failedLoginAttempts: number;
   lockUntil?: Date;
+  tokenVersion: number;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -53,6 +54,7 @@ const userSchema = new Schema<IUser>(
     aiCallsToday: { type: Number, default: 0, min: 0 },
     failedLoginAttempts: { type: Number, default: 0, min: 0 },
     lockUntil: { type: Date },
+    tokenVersion: { type: Number, default: 0, min: 0 },
   },
   { timestamps: true }
 );

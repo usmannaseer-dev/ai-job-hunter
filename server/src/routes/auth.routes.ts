@@ -22,7 +22,9 @@ router.get("/csrf", authController.getCsrfToken);
 router.post("/register", authRateLimiter, validate({ body: registerSchema }), authController.register);
 router.post("/login", authRateLimiter, validate({ body: loginSchema }), authController.login);
 router.post("/demo", authRateLimiter, authController.demoLogin);
+router.post("/refresh", authRateLimiter, authController.refreshSession);
 router.post("/logout", authController.logout);
+router.post("/logout-all", authenticate, authController.logoutAll);
 router.get("/me", authenticate, authController.me);
 
 export default router;

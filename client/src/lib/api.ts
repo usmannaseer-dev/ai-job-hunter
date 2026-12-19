@@ -1,6 +1,15 @@
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || "/api";
 
 const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+const NO_REFRESH_PATHS = new Set([
+  "/auth/login",
+  "/auth/register",
+  "/auth/demo",
+  "/auth/refresh",
+  "/auth/logout",
+]);
+
+let inflightRefresh: Promise<boolean> | null = null;
 
 export function readCsrfCookie(): string | null {
   if (typeof document === "undefined") return null;
@@ -25,6 +34,25 @@ export async function refreshCsrfToken(): Promise<string | null> {
   }
 }
 
+async function silentRefreshSession(): Promise<boolean> {
+  if (!inflightRefresh) {
+    inflightRefresh = (async () => {
+      try {
+        const res = await fetch(`${API_URL}/auth/refresh`, {
+          method: "POST",
+          credentials: "include",
+        });
+        return res.ok;
+      } catch {
+        return false;
+      } finally {
+        inflightRefresh = null;
+      }
+    })();
+  }
+  return inflightRefresh;
+}
+
 export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const method = (init.method ?? "GET").toUpperCase();
   const isFormData = typeof FormData !== "undefined" && init.body instanceof FormData;
@@ -43,6 +71,17 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
     credentials: "include",
     headers: buildHeaders(),
   });
+
+  if (res.status === 401 && !NO_REFRESH_PATHS.has(path)) {
+    const refreshed = await silentRefreshSession();
+    if (refreshed) {
+      res = await fetch(`${API_URL}${path}`, {
+        ...init,
+        credentials: "include",
+        headers: buildHeaders(),
+      });
+    }
+  }
 
   if (res.status === 403 && MUTATING_METHODS.has(method)) {
     let errText = "";

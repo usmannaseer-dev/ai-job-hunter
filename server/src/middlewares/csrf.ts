@@ -13,6 +13,7 @@ const EXEMPT_PATHS = new Set([
   "/auth/login",
   "/auth/register",
   "/auth/demo",
+  "/auth/refresh",
   "/contact",
   "/scan/run",
   "/scan/trigger",
@@ -23,7 +24,7 @@ export function csrfCookieOptions(): CookieOptions {
     httpOnly: false,
     sameSite: "lax",
     secure: env.NODE_ENV === "production",
-    maxAge: 7 * 24 * 60 * 60 * 1000,
+    maxAge: 30 * 24 * 60 * 60 * 1000,
     path: "/",
   };
 }

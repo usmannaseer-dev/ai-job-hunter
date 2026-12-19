@@ -47,5 +47,10 @@ export function useAuth() {
     setUser(null);
   };
 
-  return { user, setUser, isLoading, refresh, login, register, logout };
+  const logoutAll = async () => {
+    await apiFetch("/auth/logout-all", { method: "POST" });
+    setUser(null);
+  };
+
+  return { user, setUser, isLoading, refresh, login, register, logout, logoutAll };
 }

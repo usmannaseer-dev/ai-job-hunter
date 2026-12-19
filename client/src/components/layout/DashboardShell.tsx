@@ -29,7 +29,7 @@ const NAV_ITEMS = [
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, isLoading, logout } = useAuth();
+  const { user, isLoading, logout, logoutAll } = useAuth();
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -94,6 +94,18 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           >
             <LogOut className="h-4 w-4" />
             Sign out
+          </Button>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="w-full justify-start text-xs text-slate-500 hover:text-rose-600"
+            onClick={async () => {
+              await logoutAll();
+              router.push("/login");
+            }}
+          >
+            <LogOut className="h-3.5 w-3.5" />
+            Sign out all devices
           </Button>
         </div>
       </aside>

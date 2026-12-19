@@ -7,10 +7,21 @@ import { ChatMessage } from "../models/ChatMessage.js";
 import { ContactMessage } from "../models/ContactMessage.js";
 import { Job } from "../models/Job.js";
 import { MatchScore } from "../models/MatchScore.js";
+import { RefreshToken } from "../models/RefreshToken.js";
 import { ScanRun } from "../models/ScanRun.js";
 import { User } from "../models/User.js";
 
-const MODELS = [User, Job, ScanRun, MatchScore, Application, ChatMessage, ContactMessage, AuditLog];
+const MODELS = [
+  User,
+  Job,
+  ScanRun,
+  MatchScore,
+  Application,
+  ChatMessage,
+  ContactMessage,
+  AuditLog,
+  RefreshToken,
+];
 
 async function initDb() {
   const status = await connectDb();

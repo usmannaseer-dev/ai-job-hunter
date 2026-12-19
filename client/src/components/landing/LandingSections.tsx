@@ -25,12 +25,14 @@ const BOARDS = [
   "RemoteOK",
   "We Work Remotely",
   "Arbeitnow",
-  "Greenhouse URLs",
-  "Lever & Ashby",
+  "Jobicy",
+  "Himalayas",
+  "The Muse",
+  "Greenhouse / Lever / Ashby URLs",
 ];
 
 const METRICS = [
-  { target: 4, suffix: "+", prefix: "", label: "Live Remote Boards", sub: "Scanned daily at 06:00 PKT" },
+  { target: 7, suffix: "+", prefix: "", label: "Live Remote Boards", sub: "Scanned daily at 06:00 PKT" },
   { target: 100, suffix: "%", prefix: "", label: "Duplicate Merging", sub: "SHA-256 company + title dedup" },
   { target: 30, suffix: "d", prefix: "", label: "Atlas M0 Auto-TTL", sub: "Stays well under 512 MB free tier" },
   { target: 0, suffix: "/mo", prefix: "$", label: "Forever Free Stack", sub: "Zero paywalls or subscriptions" },
@@ -478,7 +480,74 @@ export function LandingSections() {
         </div>
       </section>
 
-      {/* Section 11: Editorial Closing CTA Banner */}
+      {/* Section 11: Security, Privacy & Free-Forever Breakdown */}
+      <section id="security" className="mx-auto max-w-6xl px-6 py-20" data-gsap="reveal">
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-xs space-y-4">
+            <Badge variant="success">Security &amp; CV Privacy</Badge>
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+              Your CV &amp; keys stay strictly under your control
+            </h2>
+            <ul className="space-y-3 text-sm text-slate-600">
+              <li className="flex items-start gap-2.5">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                <span>
+                  <strong>Local-Only CV Privacy Mode:</strong> Keep CV parsing, hybrid RAG search,
+                  and match scoring 100% local — external AI providers require explicit consent.
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <Lock className="mt-0.5 h-4 w-4 shrink-0 text-indigo-600" />
+                <span>
+                  <strong>AES-256-GCM BYOK &amp; Hardened Auth:</strong> Personal API keys are
+                  encrypted at rest, never returned to the browser, and protected by CSRF + rotating
+                  30-day refresh tokens.
+                </span>
+              </li>
+              <li className="flex items-start gap-2.5">
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                <span>
+                  <strong>One-Click Delete CV &amp; Account:</strong> Deleting your CV purges all
+                  indexed RAG vectors immediately; account deletion cascades across every collection.
+                </span>
+              </li>
+            </ul>
+            <div className="pt-1">
+              <Link
+                href="/ai-transparency"
+                className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-600 hover:underline"
+              >
+                Inspect AI Transparency &amp; Provider Status <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+
+          <div className="rounded-3xl border border-indigo-200 bg-indigo-50/40 p-7 shadow-xs space-y-4">
+            <Badge variant="default">100% Free-Forever Breakdown</Badge>
+            <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+              Zero credit cards, zero paywalls, zero surprises
+            </h2>
+            <div className="divide-y divide-indigo-200/70 text-sm">
+              {[
+                { layer: "Frontend Hosting", stack: "Vercel Hobby (Next.js 15 App Router)", cost: "$0/mo" },
+                { layer: "API & Cron Sync", stack: "Render / Vercel Serverless + GitHub Actions", cost: "$0/mo" },
+                { layer: "Database & RAG", stack: "MongoDB Atlas M0 (512 MB + 30-day TTL)", cost: "$0/mo" },
+                { layer: "AI & Embeddings", stack: "Local Rule + Free Tier Router (Gemini/Groq/HF)", cost: "$0/mo" },
+              ].map((row) => (
+                <div key={row.layer} className="flex items-center justify-between py-2.5 gap-3">
+                  <div>
+                    <p className="font-semibold text-slate-900">{row.layer}</p>
+                    <p className="text-xs text-slate-600">{row.stack}</p>
+                  </div>
+                  <Badge variant="success">{row.cost}</Badge>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 15: Editorial Closing CTA Banner */}
       <section className="mx-auto max-w-6xl px-6 pb-20" data-gsap="reveal">
         <div className="rounded-3xl border border-indigo-200 bg-gradient-to-br from-indigo-50 via-white to-emerald-50/50 p-8 text-center shadow-lg shadow-indigo-100/50 sm:p-14 space-y-5">
           <div className="inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white px-3.5 py-1 text-xs font-semibold text-indigo-700 shadow-xs">

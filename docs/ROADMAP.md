@@ -56,10 +56,10 @@
 - [x] 5.4 Redesign navbar, footer, auth, dashboard, job cards, Kanban, settings
 
 ## Stage 6: Home Page (15 sections)
-- [ ] 6.1 Sections 1-5: animated hero, sources marquee, stats counters, problem vs solution, feature bento grid
-- [ ] 6.2 Sections 6-10: how-it-works scroll story, AI match demo, CV import showcase, Kanban preview, theme playground
-- [ ] 6.3 Sections 11-15: security/privacy, tech stack, free-forever breakdown, testimonials + FAQ, final CTA + footer
-- [ ] 6.4 GSAP + ScrollTrigger + Lenis + page transitions with reduced-motion and mobile fallbacks
+- [x] 6.1 Sections 1-5: animated hero, sources marquee, stats counters, problem vs solution, feature bento grid
+- [x] 6.2 Sections 6-10: how-it-works scroll story, AI match demo, CV import showcase, Kanban preview, theme playground
+- [x] 6.3 Sections 11-15: security/privacy, tech stack, free-forever breakdown, testimonials + FAQ, final CTA + footer
+- [x] 6.4 GSAP + ScrollTrigger + Lenis + page transitions with reduced-motion and mobile fallbacks
 
 ## Stage 7: Performance and SEO
 - [ ] 7.1 Performance pass: code-splitting, images, fonts, bundle analysis, Lighthouse report

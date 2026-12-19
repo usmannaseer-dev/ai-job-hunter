@@ -5,6 +5,7 @@ import { GsapAnimator } from "@/components/landing/GsapAnimator";
 import { InteractivePreview } from "@/components/landing/InteractivePreview";
 import { LandingSections } from "@/components/landing/LandingSections";
 import { SiteChatWidget } from "@/components/landing/SiteChatWidget";
+import { ThemePlayground } from "@/components/landing/ThemePlayground";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { Badge } from "@/components/ui/badge";
@@ -12,7 +13,7 @@ import { Badge } from "@/components/ui/badge";
 export default function LandingPage() {
   return (
     <GsapAnimator>
-      <div className="min-h-screen bg-[#fafaf9] text-slate-900">
+      <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] transition-colors">
         <SiteHeader />
 
         <main>
@@ -94,6 +95,7 @@ export default function LandingPage() {
 
           <LandingSections />
           <InteractivePreview />
+          <ThemePlayground />
           <FaqSection />
         </main>
 

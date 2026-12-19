@@ -199,3 +199,10 @@
 - **Files:** `client/src/lib/themes.ts`, `client/src/app/globals.css`, `client/src/app/layout.tsx`, `client/src/components/theme/ThemeSwitcher.tsx`, `client/src/components/theme/ThemeSwitcher.test.tsx`, `client/src/components/layout/SiteHeader.tsx`, `client/src/components/layout/DashboardShell.tsx`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Open `/` or `/dashboard`, click the Theme palette button in the top bar to switch across all 8 light-first themes and toggle Day / Dusk mode, then refresh (`Ctrl+R`) to confirm zero theme flash and persistence.
+
+
+## 2026-12-19 — Tasks 6.1–6.4: 15-Section Home Page, Interactive Theme Playground & Lazy-Loaded GSAP
+- **What changed:** Expanded the landing page to all 15 sections: updated the sources strip and KPI counters to reflect all 7+ live remote boards, added the interactive `ThemePlayground` section showcasing all 8 light-first themes and the Day/Dusk toggle live on `/`, added the Security & CV Privacy section (with link to `/ai-transparency`) and the `$0/month` Free-Forever Breakdown table, and refactored `GsapAnimator.tsx` to lazy-load `gsap` and `gsap/ScrollTrigger` dynamically with `prefers-reduced-motion` and mobile (`< 640px`) fallbacks (keeping `/` First Load JS at 132 kB). **Stage 6: Home Page is now 100% complete.**
+- **Files:** `client/src/components/landing/ThemePlayground.tsx`, `client/src/components/landing/GsapAnimator.tsx`, `client/src/components/landing/LandingSections.tsx`, `client/src/app/page.tsx`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Open `/`, scroll through all 15 sections, click different palettes and Day/Dusk inside the **Interactive Theme Playground**, and verify animations respect OS "Reduce motion".

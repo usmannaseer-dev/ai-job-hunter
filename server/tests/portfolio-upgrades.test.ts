@@ -10,6 +10,7 @@ import {
   setInterviewPrepGenerator,
 } from "../src/services/careerAi.service.js";
 import { resetJobPageFetcher, setJobPageFetcher } from "../src/services/jobImport.service.js";
+import { extractCsrfToken } from "./setup/csrf.js";
 import { clearMemoryMongo, startMemoryMongo, stopMemoryMongo } from "./setup/mongo.js";
 
 describe("Senior Portfolio Upgrades (Demo, URL Import, ATS Bullets, Interview Prep)", () => {
@@ -78,11 +79,12 @@ describe("Senior Portfolio Upgrades (Demo, URL Import, ATS Bullets, Interview Pr
 
   it("imports external job URL, rewrites ATS bullets, and auto-generates interview prep", async () => {
     const agent = request.agent(app);
-    await agent.post("/api/auth/register").send({
+    const reg = await agent.post("/api/auth/register").send({
       email: "portfolio@example.com",
       password: "Password123!",
       name: "Portfolio Dev",
     });
+    agent.set("X-CSRF-Token", extractCsrfToken(reg));
 
     const importRes = await agent.post("/api/jobs/import-url").send({
       url: "https://boards.greenhouse.io/stripedemo/jobs/42",

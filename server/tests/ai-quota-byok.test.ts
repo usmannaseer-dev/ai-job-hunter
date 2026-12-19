@@ -5,6 +5,7 @@ import { env } from "../src/config/env.js";
 import { Job } from "../src/models/Job.js";
 import { User } from "../src/models/User.js";
 import { resetMatchScorer, setMatchScorer } from "../src/services/aiMatch.service.js";
+import { extractCsrfToken } from "./setup/csrf.js";
 import { clearMemoryMongo, startMemoryMongo, stopMemoryMongo } from "./setup/mongo.js";
 
 describe("AI Quota Limits & BYOK Gemini API Key", () => {
@@ -53,6 +54,7 @@ describe("AI Quota Limits & BYOK Gemini API Key", () => {
       password: "Password123!",
       name: "Regular User",
     });
+    agent.set("X-CSRF-Token", extractCsrfToken(reg));
     const userId = reg.body.user.id as string;
 
     const job = await Job.create({
@@ -107,6 +109,7 @@ describe("AI Quota Limits & BYOK Gemini API Key", () => {
       password: "Password123!",
       name: "Admin User",
     });
+    agent.set("X-CSRF-Token", extractCsrfToken(reg));
     await User.updateOne({ _id: reg.body.user.id }, { role: "admin" });
 
     const job = await Job.create({
@@ -139,6 +142,7 @@ describe("AI Quota Limits & BYOK Gemini API Key", () => {
       password: "Password123!",
       name: "Mode Tester",
     });
+    agent.set("X-CSRF-Token", extractCsrfToken(reg));
 
     const job = await Job.create({
       source: "remotive",

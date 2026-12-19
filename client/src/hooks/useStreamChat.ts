@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { API_URL, apiFetch } from "@/lib/api";
+import { API_URL, apiFetch, readCsrfCookie } from "@/lib/api";
 import type { ChatMessageDTO } from "@/types";
 
 export function useStreamChat() {
@@ -30,10 +30,14 @@ export function useStreamChat() {
     setStreamingText("");
 
     try {
+      const csrfToken = readCsrfCookie();
       const res = await fetch(`${API_URL}/chat/stream`, {
         method: "POST",
         credentials: "include",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
+        },
         body: JSON.stringify({ content: content.trim(), jobId }),
       });
 

@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { encryptApiKey } from "../services/aiQuota.service.js";
+import { extractAuditContext, recordAuditEvent } from "../services/audit.service.js";
 import { parseResumeBuffer } from "../services/resume.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { HttpError } from "../utils/HttpError.js";
@@ -34,8 +35,18 @@ export const updateProfile = asyncHandler(async (req: Request, res: Response) =>
 
   if (req.body.clearGeminiApiKey === true) {
     req.user.encryptedGeminiApiKey = undefined;
+    await recordAuditEvent({
+      userId: String(req.user._id),
+      action: "profile.byok.cleared",
+      context: extractAuditContext(req),
+    });
   } else if (typeof req.body.geminiApiKey === "string" && req.body.geminiApiKey.trim().length > 0) {
     req.user.encryptedGeminiApiKey = encryptApiKey(req.body.geminiApiKey.trim());
+    await recordAuditEvent({
+      userId: String(req.user._id),
+      action: "profile.byok.updated",
+      context: extractAuditContext(req),
+    });
   }
 
   await req.user.save();

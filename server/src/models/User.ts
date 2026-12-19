@@ -20,6 +20,8 @@ export interface IUser extends Document {
   encryptedGeminiApiKey?: string;
   aiUsageDate?: string;
   aiCallsToday: number;
+  failedLoginAttempts: number;
+  lockUntil?: Date;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -49,6 +51,8 @@ const userSchema = new Schema<IUser>(
     encryptedGeminiApiKey: { type: String },
     aiUsageDate: { type: String },
     aiCallsToday: { type: Number, default: 0, min: 0 },
+    failedLoginAttempts: { type: Number, default: 0, min: 0 },
+    lockUntil: { type: Date },
   },
   { timestamps: true }
 );

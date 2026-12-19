@@ -6,18 +6,19 @@ import { authRateLimiter } from "../middlewares/rateLimit.js";
 import { validate } from "../middlewares/validate.js";
 
 const registerSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(8),
+  email: z.string().trim().email().max(160),
+  password: z.string().min(8).max(128),
   name: z.string().trim().min(2).max(80),
 });
 
 const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(1),
+  email: z.string().trim().email().max(160),
+  password: z.string().min(1).max(128),
 });
 
 const router = Router();
 
+router.get("/csrf", authController.getCsrfToken);
 router.post("/register", authRateLimiter, validate({ body: registerSchema }), authController.register);
 router.post("/login", authRateLimiter, validate({ body: loginSchema }), authController.login);
 router.post("/demo", authRateLimiter, authController.demoLogin);

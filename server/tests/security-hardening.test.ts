@@ -3,6 +3,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
 import { env } from "../src/config/env.js";
 import { sanitizeNoSqlPayload } from "../src/middlewares/security.js";
+import { extractCsrfToken } from "./setup/csrf.js";
 import { clearMemoryMongo, startMemoryMongo, stopMemoryMongo } from "./setup/mongo.js";
 
 describe("Express Security Hardening (Task 1.2)", () => {
@@ -80,11 +81,12 @@ describe("Express Security Hardening (Task 1.2)", () => {
 
   it("blocks SSRF private/loopback/metadata URLs on /api/jobs/import-url", async () => {
     const agent = request.agent(app);
-    await agent.post("/api/auth/register").send({
+    const reg = await agent.post("/api/auth/register").send({
       email: "ssrf@example.com",
       password: "Password123!",
       name: "SSRF Tester",
     });
+    agent.set("X-CSRF-Token", extractCsrfToken(reg));
 
     for (const url of [
       "http://169.254.169.254/latest/meta-data/",
@@ -104,11 +106,12 @@ describe("Express Security Hardening (Task 1.2)", () => {
     expect(scanRes.status).toBe(401);
 
     const agent = request.agent(app);
-    await agent.post("/api/auth/register").send({
+    const reg = await agent.post("/api/auth/register").send({
       email: "upload@example.com",
       password: "Password123!",
       name: "Upload Tester",
     });
+    agent.set("X-CSRF-Token", extractCsrfToken(reg));
 
     const badUpload = await agent
       .post("/api/profile/resume")

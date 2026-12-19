@@ -5,6 +5,7 @@ import { env } from "../src/config/env.js";
 import { Job } from "../src/models/Job.js";
 import { resetMatchScorer, setMatchScorer } from "../src/services/aiMatch.service.js";
 import { resetCareerChatStream, setCareerChatStream } from "../src/services/chat.service.js";
+import { extractCsrfToken } from "./setup/csrf.js";
 import { clearMemoryMongo, startMemoryMongo, stopMemoryMongo } from "./setup/mongo.js";
 
 describe("AI Match Scoring, Application Tracker & Career Chat SSE", () => {
@@ -45,11 +46,12 @@ describe("AI Match Scoring, Application Tracker & Career Chat SSE", () => {
 
   it("scores a job, tracks application stages, and streams career chat SSE", async () => {
     const agent = request.agent(app);
-    await agent.post("/api/auth/register").send({
+    const reg = await agent.post("/api/auth/register").send({
       email: "senior@example.com",
       password: "Password123!",
       name: "Senior Engineer",
     });
+    agent.set("X-CSRF-Token", extractCsrfToken(reg));
 
     const job = await Job.create({
       source: "remotive",

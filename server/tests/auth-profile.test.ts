@@ -2,6 +2,7 @@ import request from "supertest";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { createApp } from "../src/app.js";
 import { resetPdfExtractor, setPdfExtractor } from "../src/services/resume.service.js";
+import { extractCsrfToken } from "./setup/csrf.js";
 import { clearMemoryMongo, startMemoryMongo, stopMemoryMongo } from "./setup/mongo.js";
 
 describe("Auth & Profile + Resume Parsing", () => {
@@ -33,6 +34,7 @@ describe("Auth & Profile + Resume Parsing", () => {
     });
     expect(reg.status).toBe(201);
     expect(reg.body.user.passwordHash).toBeUndefined();
+    agent.set("X-CSRF-Token", extractCsrfToken(reg));
 
     const patch = await agent.patch("/api/profile").send({
       headline: "Staff Full Stack Engineer",

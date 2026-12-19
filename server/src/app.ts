@@ -4,6 +4,7 @@ import express from "express";
 import helmet from "helmet";
 import { env } from "./config/env.js";
 import { httpLogger } from "./config/logger.js";
+import { csrfProtect } from "./middlewares/csrf.js";
 import { errorHandler, notFoundHandler } from "./middlewares/error.js";
 import { apiRateLimiter } from "./middlewares/rateLimit.js";
 import { hppGuard, mongoSanitize } from "./middlewares/security.js";
@@ -54,7 +55,7 @@ export function createApp() {
   app.use(hppGuard());
   app.use(mongoSanitize);
 
-  app.use("/api", apiRateLimiter, apiRouter);
+  app.use("/api", apiRateLimiter, csrfProtect, apiRouter);
   app.use(notFoundHandler);
   app.use(errorHandler);
 

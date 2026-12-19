@@ -1,7 +1,7 @@
 "use client";
 
 import { Link2, RefreshCw, Search } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { JobCard } from "@/components/jobs/JobCard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -17,6 +17,12 @@ export default function JobsPage() {
   const [page, setPage] = useState(1);
   const [importLink, setImportLink] = useState("");
   const [importing, setImporting] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const clipped = new URLSearchParams(window.location.search).get("clip");
+    if (clipped) setImportLink(clipped);
+  }, []);
   const [importMsg, setImportMsg] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
 

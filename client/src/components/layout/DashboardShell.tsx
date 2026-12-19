@@ -10,6 +10,7 @@ import {
   Radar,
   Settings,
   Shield,
+  Sparkles,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -24,6 +25,7 @@ const NAV_ITEMS = [
   { href: "/dashboard/jobs", label: "Job Feed", icon: Briefcase },
   { href: "/dashboard/tracker", label: "Tracker", icon: Kanban },
   { href: "/dashboard/insights", label: "Market Insights", icon: BarChart3 },
+  { href: "/dashboard/ai-studio", label: "AI Career Studio", icon: Sparkles },
   { href: "/dashboard/chat", label: "Career Coach AI", icon: MessageSquare },
   { href: "/dashboard/settings", label: "Profile & Resume", icon: Settings },
 ];

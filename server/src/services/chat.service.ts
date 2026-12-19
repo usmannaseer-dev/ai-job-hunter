@@ -1,8 +1,12 @@
-import { getGeminiClient, getModelId } from "../config/gemini.js";
+import { getModelId } from "../config/gemini.js";
 import { ChatMessage, type IChatMessage } from "../models/ChatMessage.js";
 import { Job } from "../models/Job.js";
 import type { IUser } from "../models/User.js";
+import { buildCareerCoachSystemPrompt } from "./ai/prompts.js";
+import { aiRouter } from "./ai/router.js";
 import { consumeAiQuotaAndResolveKey } from "./aiQuota.service.js";
+import { buildGroundedContext } from "./rag/grounded.js";
+import { hybridRetrieve } from "./rag/retrieval.js";
 
 export type CareerChatStream = (input: {
   model: string;
@@ -12,37 +16,14 @@ export type CareerChatStream = (input: {
   prompt: string;
 }) => AsyncIterable<string>;
 
-const defaultCareerChatStream: CareerChatStream = async function* ({
-  model,
-  apiKeyOverride,
-  systemContext,
-  history,
-  prompt,
-}) {
-  const ai = getGeminiClient(apiKeyOverride);
-  const contents = [
-    { role: "user", parts: [{ text: systemContext }] },
-    ...history.map((m) => ({
-      role: m.role === "assistant" ? "model" : "user",
-      parts: [{ text: m.content }],
-    })),
-    { role: "user", parts: [{ text: prompt }] },
-  ];
-
-  const stream = await ai.models.generateContentStream({ model, contents });
-  for await (const chunk of stream) {
-    if (chunk.text) yield chunk.text;
-  }
-};
-
-let activeStream: CareerChatStream = defaultCareerChatStream;
+let customStreamOverride: CareerChatStream | null = null;
 
 export function setCareerChatStream(stream: CareerChatStream): void {
-  activeStream = stream;
+  customStreamOverride = stream;
 }
 
 export function resetCareerChatStream(): void {
-  activeStream = defaultCareerChatStream;
+  customStreamOverride = null;
 }
 
 export async function listChatMessages(userId: string): Promise<IChatMessage[]> {
@@ -59,8 +40,6 @@ export async function streamCareerAdvice(input: {
   jobId?: string;
   onChunk: (text: string) => void;
 }): Promise<{ userMessage: IChatMessage; assistantMessage: IChatMessage }> {
-  const model = getModelId("GEMINI_TEXT_MODEL");
-  const apiKeyOverride = await consumeAiQuotaAndResolveKey(input.user);
   const history = await ChatMessage.find({ userId: input.user._id })
     .sort({ createdAt: -1 })
     .limit(12)
@@ -75,14 +54,29 @@ export async function streamCareerAdvice(input: {
     }
   }
 
+  // Retrieve relevant CV + KB chunks via Stage 3R hybrid RAG (strictly ownerId isolated)
+  const retrieved = await hybridRetrieve({
+    query: input.content,
+    sourceTypes: ["cv", "kb"],
+    ownerId: String(input.user._id),
+    topK: 4,
+    localOnly: true,
+  }).catch(() => []);
+  const { contextBlock } = buildGroundedContext(retrieved);
+
   const systemContext = [
-    "You are AI Job Hunter, a concise Senior Software Engineer career coach.",
-    `Candidate: ${input.user.name}, ${input.user.headline}, ${input.user.yearsExperience} yrs exp, skills: ${input.user.skills.join(", ")}.`,
-    input.user.resumeText ? `Resume summary: ${input.user.resumeText.slice(0, 1200)}` : "",
-    jobContext,
+    buildCareerCoachSystemPrompt({
+      name: input.user.name,
+      headline: input.user.headline,
+      yearsExperience: input.user.yearsExperience,
+      skills: input.user.skills,
+      resumeText: input.user.resumeText,
+      jobContext,
+    }),
+    contextBlock ? `Retrieved CV & Career Guides:\n${contextBlock}` : "",
   ]
     .filter(Boolean)
-    .join("\n");
+    .join("\n\n");
 
   const userMessage = await ChatMessage.create({
     userId: input.user._id,
@@ -92,15 +86,37 @@ export async function streamCareerAdvice(input: {
   });
 
   let fullReply = "";
-  for await (const text of activeStream({
-    model,
-    apiKeyOverride,
-    systemContext,
-    history: history.map((m) => ({ role: m.role, content: m.content })),
-    prompt: input.content,
-  })) {
-    fullReply += text;
-    input.onChunk(text);
+  if (customStreamOverride) {
+    const model = getModelId("GEMINI_TEXT_MODEL");
+    const apiKeyOverride = await consumeAiQuotaAndResolveKey(input.user);
+    for await (const text of customStreamOverride({
+      model,
+      apiKeyOverride,
+      systemContext,
+      history: history.map((m) => ({ role: m.role, content: m.content })),
+      prompt: input.content,
+    })) {
+      fullReply += text;
+      input.onChunk(text);
+    }
+  } else {
+    // Route through AiRouter (free-first + zero-key local-rule fallback + CV privacy consent gate)
+    for await (const text of aiRouter.stream(
+      {
+        system: systemContext,
+        history: history.map((m) => ({ role: m.role, content: m.content })),
+        prompt: input.content,
+        task: "coach",
+      },
+      {
+        user: input.user,
+        containsCvData: Boolean(input.user.resumeText),
+        allowRuleFallback: true,
+      }
+    )) {
+      fullReply += text;
+      input.onChunk(text);
+    }
   }
 
   const assistantMessage = await ChatMessage.create({

@@ -40,14 +40,14 @@
 
 ## Stage 4: AI Features (all use the router; CV-based ones use RAG from Stage 3R)
 - [x] 4.1 Resume tailoring with grounded diff view
-- [ ] 4.2 ATS keyword score and gap analysis
-- [ ] 4.3 Cover letter and follow-up email generator
-- [ ] 4.4 Job-description analyzer (red flags, seniority, salary estimate)
-- [ ] 4.5 Mock interview with scored feedback
-- [ ] 4.6 Skill-gap learning roadmap
-- [ ] 4.7 Application analytics dashboard
-- [ ] 4.8 AI career coach chat (streaming)
-- [ ] 4.9 Job clipper (bookmarklet or MV3 extension)
+- [x] 4.2 ATS keyword score and gap analysis
+- [x] 4.3 Cover letter and follow-up email generator
+- [x] 4.4 Job-description analyzer (red flags, seniority, salary estimate)
+- [x] 4.5 Mock interview with scored feedback
+- [x] 4.6 Skill-gap learning roadmap
+- [x] 4.7 Application analytics dashboard
+- [x] 4.8 AI career coach chat (streaming)
+- [x] 4.9 Job clipper (bookmarklet or MV3 extension)
 
 ## Stage 5: Design
 - [ ] 5.1 Design tokens, font setup, component library in /components/ui

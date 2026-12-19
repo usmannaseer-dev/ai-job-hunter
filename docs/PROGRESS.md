@@ -168,3 +168,9 @@
 - **Files:** `content/kb/{ats-resume-guide,system-design-interview,remote-salary-negotiation,behavioral-star-framework}.md`, `server/src/services/rag/kbLoader.ts`, `server/tests/rag-kb.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Run `npm.cmd test --workspace=server` to confirm all 4 markdown guides index cleanly and retrieve top-1 for topic queries.
+
+## 2026-12-19 — Task R.8: Automated RAG Evals Suite in Vitest
+- **What changed:** Built `server/tests/rag-evals.test.ts` verifying all 4 automated RAG quality and security gates: Recall@5 >= 1.0 on the labeled `/content/kb` benchmark, groundedness (no hallucinated skills absent from CV), prompt-injection neutralization inside retrieved CV/JD chunks, and 0% cross-user chunk leakage.
+- **Files:** `server/tests/rag-evals.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Run `npm.cmd test --workspace=server` and confirm all 4 RAG evals pass offline.

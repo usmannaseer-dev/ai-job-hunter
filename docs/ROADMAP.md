@@ -35,7 +35,7 @@
 - [x] R.5 Grounded generation helper: delimited context, citations, "not found in your CV" behavior
 - [x] R.6 Semantic job search and "jobs like this" recommendations
 - [x] R.7 Curated knowledge base in /content/kb (our own written interview and career guides) indexed for the coach
-- [ ] R.8 Evals in Vitest: recall@5, groundedness, prompt-injection, cross-user isolation
+- [x] R.8 Evals in Vitest: recall@5, groundedness, prompt-injection, cross-user isolation
 - [ ] R.9 Local-only privacy mode and consent prompt before sending CV text to external providers
 
 ## Stage 4: AI Features (all use the router; CV-based ones use RAG from Stage 3R)

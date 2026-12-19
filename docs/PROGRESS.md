@@ -54,3 +54,9 @@
 - **Files:** `server/src/services/ai/{types,openaiCompatible}.ts`, `server/src/services/ai/adapters/{gemini,groq,openrouter,cloudflare,huggingface,ruleBased,index}.adapter.ts` / `index.ts`, `server/src/config/env.ts`, `server/.env.example`, `server/tests/ai-adapters.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `HF_API_TOKEN`, `AI_KEY_ENCRYPTION_SECRET` (all optional placeholders in `server/.env.example`).
 - **Manual test steps:** Run `npm.cmd test --workspace=server` to verify all free adapters and zero-key `RuleBasedLocalAdapter`. Verify each external provider's current free-tier limits on its official docs before enabling keys.
+
+## 2026-12-19 — Task 2.3: AI Router, Backoff, Circuit Breaker, TTL Cache & Kill Switch
+- **What changed:** Built `AiRouter` (`server/src/services/ai/router.ts`) implementing the full fallback chain (BYOK override → stored user BYOK → configured free providers respecting `HOST_AI_MODE` and daily quota → zero-key `local-rule`), exponential backoff on retryable 429/5xx errors, per-provider circuit breaker (opens after 3 failures, 60s cooldown), MongoDB TTL `AiResponseCache` (`server/src/models/AiResponseCache.ts`), and runtime global kill switch. Added 3 integration tests in `server/tests/ai-router.test.ts`.
+- **Files:** `server/src/models/AiResponseCache.ts`, `server/src/services/ai/{circuitBreaker,router}.ts`, `server/src/scripts/initDb.ts`, `server/tests/ai-router.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Run `npm.cmd test --workspace=server` to verify failover, circuit breaker opening, TTL cache hits, and kill-switch routing to `local-rule`.

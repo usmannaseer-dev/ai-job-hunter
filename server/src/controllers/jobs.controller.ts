@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { Job } from "../models/Job.js";
 import { MatchScore } from "../models/MatchScore.js";
 import { importJobFromUrl } from "../services/jobImport.service.js";
+import { findSimilarJobs, semanticSearchJobs } from "../services/rag/semanticJobs.js";
 import { getRecommendedJobsForUser } from "../services/recommendations.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { HttpError } from "../utils/HttpError.js";
@@ -91,6 +92,19 @@ export const listRecommendations = asyncHandler(async (req: Request, res: Respon
   const limit = Math.min(30, Math.max(1, Number(req.query.limit ?? 10)));
   const recommendations = await getRecommendedJobsForUser(req.user, limit);
   res.json({ recommendations });
+});
+
+export const semanticSearch = asyncHandler(async (req: Request, res: Response) => {
+  const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
+  const limit = Math.min(25, Math.max(1, Number(req.query.limit ?? 10)));
+  const results = await semanticSearchJobs(q, limit);
+  res.json({ results });
+});
+
+export const getSimilarJobs = asyncHandler(async (req: Request, res: Response) => {
+  const limit = Math.min(15, Math.max(1, Number(req.query.limit ?? 5)));
+  const similar = await findSimilarJobs(getParamString(req), limit);
+  res.json({ similar });
 });
 
 export const importUrl = asyncHandler(async (req: Request, res: Response) => {

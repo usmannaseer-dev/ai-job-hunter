@@ -36,11 +36,21 @@ const listJobsQuerySchema = z.object({
 });
 
 const idParamSchema = z.object({ id: objectIdSchema });
+const semanticQuerySchema = z.object({
+  q: z.string().trim().min(2).max(200),
+  limit: z.coerce.number().int().min(1).max(25).optional(),
+});
 
 const router = Router();
 
 router.get("/insights", jobsController.getInsights);
 router.get("/recommendations", authenticate, jobsController.listRecommendations);
+router.get(
+  "/semantic-search",
+  authenticate,
+  validate({ query: semanticQuerySchema }),
+  jobsController.semanticSearch
+);
 router.get("/", authenticate, validate({ query: listJobsQuerySchema }), jobsController.listJobs);
 router.post(
   "/import-url",
@@ -48,6 +58,12 @@ router.post(
   scanRateLimiter,
   validate({ body: importUrlSchema }),
   jobsController.importUrl
+);
+router.get(
+  "/:id/similar",
+  authenticate,
+  validate({ params: idParamSchema }),
+  jobsController.getSimilarJobs
 );
 router.get("/:id", authenticate, validate({ params: idParamSchema }), jobsController.getJob);
 

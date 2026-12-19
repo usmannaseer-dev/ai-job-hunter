@@ -156,3 +156,9 @@
 - **Files:** `server/src/services/rag/grounded.ts`, `server/tests/rag-grounded.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Run `npm.cmd test --workspace=server` to verify grounded `[chunkId]` citations, `"not found in your CV"` behavior, and prompt-injection stripping inside retrieved chunks.
+
+## 2026-12-19 — Task R.6: Semantic Job Search & "Jobs Like This" Recommendations
+- **What changed:** Built `server/src/services/rag/semanticJobs.ts` (`semanticSearchJobs`, `findSimilarJobs`) powered by hybrid RAG retrieval over indexed `job` chunks, deduplicated by job ID. Exposed `GET /api/jobs/semantic-search` and `GET /api/jobs/:id/similar` with Zod validation, plus integration tests in `server/tests/rag-semantic-jobs.test.ts`.
+- **Files:** `server/src/services/rag/semanticJobs.ts`, `server/src/controllers/jobs.controller.ts`, `server/src/routes/jobs.routes.ts`, `server/tests/rag-semantic-jobs.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Call `GET /api/jobs/semantic-search?q=Next.js+TypeScript` and `GET /api/jobs/<jobId>/similar` to verify semantic ranking and exclusion of the source job.

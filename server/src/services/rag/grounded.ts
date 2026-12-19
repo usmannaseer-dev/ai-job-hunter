@@ -103,6 +103,7 @@ export async function generateGroundedAnswer(input: {
     { system, prompt, task: "coach" },
     {
       user: input.user,
+      containsCvData: input.sourceTypes.includes("cv"),
       allowRuleFallback: true,
     }
   );

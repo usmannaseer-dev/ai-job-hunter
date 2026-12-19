@@ -174,3 +174,9 @@
 - **Files:** `server/tests/rag-evals.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Run `npm.cmd test --workspace=server` and confirm all 4 RAG evals pass offline.
+
+## 2026-12-19 — Task R.9: Local-Only Privacy Mode & External CV Consent Prompt
+- **What changed:** Enforced `containsCvData` consent gating inside `AiRouter` (blocking external AI providers whenever a user has not explicitly granted `aiExternalConsent` or has enabled `localOnlyAiMode`) and wired it into `generateGroundedAnswer`. Created `client/src/components/privacy/CvConsentBanner.tsx` mounted in `DashboardShell` prompting users with an uploaded CV to choose **Keep CV 100% Local** or **Allow External AI**. Added integration test `server/tests/rag-privacy-consent.test.ts`. **Stage 3R: RAG is now 100% complete.**
+- **Files:** `server/src/services/ai/router.ts`, `server/src/services/rag/grounded.ts`, `client/src/components/privacy/CvConsentBanner.tsx`, `client/src/components/layout/DashboardShell.tsx`, `server/tests/rag-privacy-consent.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Upload a CV on a fresh account, verify the CV Privacy Consent banner appears in the dashboard offering **Keep CV 100% Local** vs **Allow External AI**, and confirm your choice persists in `/dashboard/settings`.

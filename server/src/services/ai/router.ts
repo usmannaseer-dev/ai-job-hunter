@@ -30,6 +30,7 @@ export interface RouterExecutionOptions {
   };
   preferredProviders?: AiProviderId[];
   allowRuleFallback?: boolean;
+  containsCvData?: boolean;
   cacheTtlSeconds?: number;
   promptVersion?: string;
   retryBaseDelayMs?: number;
@@ -146,7 +147,11 @@ export class AiRouter {
     const chain: CandidateCall[] = [];
     const seen = new Set<string>();
 
-    const localOnly = Boolean(options?.user?.localOnlyAiMode);
+    const localOnly =
+      Boolean(options?.user?.localOnlyAiMode) ||
+      (Boolean(options?.containsCvData) &&
+        Boolean(options?.user) &&
+        !options?.user?.aiExternalConsent);
 
     if (!this.killSwitchActive && !localOnly) {
       // 1. Explicit per-request BYOK override

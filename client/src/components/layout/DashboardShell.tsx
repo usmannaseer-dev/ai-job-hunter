@@ -14,6 +14,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { CvConsentBanner } from "@/components/privacy/CvConsentBanner";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { cn } from "@/lib/utils";
@@ -30,7 +31,7 @@ const NAV_ITEMS = [
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, isLoading, logout, logoutAll } = useAuth();
+  const { user, setUser, isLoading, logout, logoutAll } = useAuth();
 
   useEffect(() => {
     if (!isLoading && !user) {
@@ -125,7 +126,10 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      <main className="flex-1 overflow-y-auto p-6">{children}</main>
+      <main className="flex-1 overflow-y-auto p-6">
+        <CvConsentBanner user={user} onUpdated={setUser} />
+        {children}
+      </main>
     </div>
   );
 }

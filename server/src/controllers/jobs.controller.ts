@@ -2,6 +2,7 @@ import type { Request, Response } from "express";
 import { Job } from "../models/Job.js";
 import { MatchScore } from "../models/MatchScore.js";
 import { importJobFromUrl } from "../services/jobImport.service.js";
+import { getRecommendedJobsForUser } from "../services/recommendations.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { HttpError } from "../utils/HttpError.js";
 import { getParamString } from "../utils/params.js";
@@ -83,6 +84,13 @@ export const getJob = asyncHandler(async (req: Request, res: Response) => {
   const job = await Job.findById(getParamString(req));
   if (!job) throw new HttpError(404, "Job not found");
   res.json({ job: toJobView(job) });
+});
+
+export const listRecommendations = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) throw new HttpError(401, "Authentication required");
+  const limit = Math.min(30, Math.max(1, Number(req.query.limit ?? 10)));
+  const recommendations = await getRecommendedJobsForUser(req.user, limit);
+  res.json({ recommendations });
 });
 
 export const importUrl = asyncHandler(async (req: Request, res: Response) => {

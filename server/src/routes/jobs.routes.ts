@@ -40,6 +40,7 @@ const idParamSchema = z.object({ id: objectIdSchema });
 const router = Router();
 
 router.get("/insights", jobsController.getInsights);
+router.get("/recommendations", authenticate, jobsController.listRecommendations);
 router.get("/", authenticate, validate({ query: listJobsQuerySchema }), jobsController.listJobs);
 router.post(
   "/import-url",

@@ -25,7 +25,7 @@
 - [x] 3.2 Add free sources (Jobicy, Himalayas, The Muse; verify terms) with source attribution and health status
 - [x] 3.3 Filters, search, pagination, "posted within"
 - [x] 3.4 Optional CV upload (PDF/DOCX), editable parsed profile, delete-my-CV
-- [ ] 3.5 Match scoring and recommendations using the profile
+- [x] 3.5 Match scoring and recommendations using the profile
 
 ## Stage 3R: RAG (read docs/AI_ARCHITECTURE.md first)
 - [ ] R.1 Embedding provider chain: local Transformers.js model + free API + optional paid adapters; admin "Embedding Providers" section

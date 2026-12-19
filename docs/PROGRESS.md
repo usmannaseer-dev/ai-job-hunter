@@ -120,3 +120,9 @@
 - **Files:** `server/src/services/resume.service.ts`, `server/src/models/AuditLog.ts`, `server/src/routes/profile.routes.ts`, `server/src/controllers/profile.controller.ts`, `client/src/app/dashboard/settings/page.tsx`, `server/tests/{cv-upload-delete,security-hardening}.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Open `/dashboard/settings`, upload a `.pdf` or `.docx` resume, verify extracted skills populate your editable profile, then click **Delete my CV** and confirm CV text and filename are cleared.
+
+## 2026-12-19 — Task 3.5: Profile Match Scoring & Zero-Key Job Recommendations
+- **What changed:** Built `server/src/services/recommendations.service.ts` (`computeProfileMatch`, `getRecommendedJobsForUser`) providing deterministic, zero-key weighted match scoring (skills overlap, target role/headline alignment, remote fit, and salary target) blended with cached AI `MatchScore`s when available, excluding rejected tracker jobs. Exposed `GET /api/jobs/recommendations` and added integration test `server/tests/job-recommendations.test.ts`. **Stage 3: Jobs and CV is now 100% complete.**
+- **Files:** `server/src/services/recommendations.service.ts`, `server/src/controllers/jobs.controller.ts`, `server/src/routes/jobs.routes.ts`, `server/tests/job-recommendations.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Sign in, set your skills and minimum salary in `/dashboard/settings`, and call `GET /api/jobs/recommendations` to verify ranked jobs with matched/missing skills and explanation reasons (works with zero AI keys).

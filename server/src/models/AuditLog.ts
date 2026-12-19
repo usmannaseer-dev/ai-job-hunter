@@ -12,7 +12,9 @@ export type AuditAction =
   | "auth.demo"
   | "profile.byok.updated"
   | "profile.byok.cleared"
-  | "security.csrf.rejected";
+  | "admin.role.updated"
+  | "security.csrf.rejected"
+  | "security.rbac.denied";
 
 export interface IAuditLog extends Document {
   userId?: Types.ObjectId;

@@ -47,6 +47,8 @@ const envSchema = z.object({
   TELEGRAM_CHAT_ID: emptyToUndefined,
   BREVO_API_KEY: emptyToUndefined,
   BREVO_SENDER_EMAIL: emptyToUndefined,
+  ADMIN_EMAIL: emptyToUndefined,
+  ADMIN_PASSWORD: emptyToUndefined,
 });
 
 const parsed = envSchema.safeParse(process.env);

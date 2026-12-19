@@ -1,4 +1,6 @@
 import type { NextFunction, Request, Response } from "express";
+import type { UserRole } from "../models/User.js";
+import { extractAuditContext, recordAuditEvent } from "../services/audit.service.js";
 import { getUserById, verifyToken } from "../services/auth.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { HttpError } from "../utils/HttpError.js";
@@ -26,3 +28,25 @@ export const authenticate = asyncHandler(
     next();
   }
 );
+
+export function requireRole(...allowedRoles: UserRole[]) {
+  return (req: Request, _res: Response, next: NextFunction): void => {
+    if (!req.user) {
+      next(new HttpError(401, "Authentication required"));
+      return;
+    }
+    if (!allowedRoles.includes(req.user.role)) {
+      void recordAuditEvent({
+        userId: String(req.user._id),
+        action: "security.rbac.denied",
+        context: extractAuditContext(req),
+        metadata: { path: req.originalUrl, role: req.user.role },
+      });
+      next(new HttpError(403, "Admin privileges required"));
+      return;
+    }
+    next();
+  };
+}
+
+export const requireAdmin = requireRole("admin");

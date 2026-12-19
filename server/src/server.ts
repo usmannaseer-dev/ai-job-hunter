@@ -3,9 +3,13 @@ import { connectDb, disconnectDb } from "./config/db.js";
 import { env } from "./config/env.js";
 import { logger } from "./config/logger.js";
 import { startScheduledJobs } from "./jobs/cron.js";
+import { seedAdminFromEnv } from "./services/adminSeed.service.js";
 
 async function bootstrap() {
-  await connectDb();
+  const dbStatus = await connectDb();
+  if (dbStatus === "connected") {
+    await seedAdminFromEnv();
+  }
   startScheduledJobs();
   const app = createApp();
   const server = app.listen(env.PORT, () => {

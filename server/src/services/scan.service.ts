@@ -2,6 +2,7 @@ import crypto from "node:crypto";
 import { logger } from "../config/logger.js";
 import { Job } from "../models/Job.js";
 import { ScanRun, type IScanRun, type ScanTrigger } from "../models/ScanRun.js";
+import { indexJobDocument } from "./rag/indexer.js";
 import { arbeitnowAdapter } from "./sources/arbeitnow.js";
 import { himalayasAdapter } from "./sources/himalayas.js";
 import { jobicyAdapter } from "./sources/jobicy.js";
@@ -108,11 +109,14 @@ export async function runJobScan(trigger: ScanTrigger = "manual"): Promise<IScan
     }
 
     try {
-      await Job.create({
+      const created = await Job.create({
         ...item,
         fingerprint,
         remoteRegion: item.remoteRegion ?? extractRemoteRegion(item.location),
         description: item.description.slice(0, 4000),
+      });
+      await indexJobDocument(created).catch(() => {
+        // fail-soft so job sync never breaks on embedding hiccups
       });
       insertedCount++;
     } catch {

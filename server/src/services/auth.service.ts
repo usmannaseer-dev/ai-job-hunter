@@ -9,6 +9,7 @@ import { RefreshToken } from "../models/RefreshToken.js";
 import { User, type IUser } from "../models/User.js";
 import { HttpError } from "../utils/HttpError.js";
 import { recordAuditEvent, type AuditContext } from "./audit.service.js";
+import { deleteAllUserRagVectors } from "./rag/indexer.js";
 
 export const BCRYPT_ROUNDS = env.NODE_ENV === "test" ? 4 : 12;
 export const MAX_FAILED_LOGIN_ATTEMPTS = 5;
@@ -276,12 +277,12 @@ export async function deleteUserAccount(
   }
 
   const userId = user._id;
-  // Stage 3R note: extend this cascade to remove RAG documents/chunks filtered by ownerId.
   await Promise.all([
     Application.deleteMany({ userId }),
     MatchScore.deleteMany({ userId }),
     ChatMessage.deleteMany({ userId }),
     RefreshToken.deleteMany({ userId }),
+    deleteAllUserRagVectors(String(userId)),
     User.deleteOne({ _id: userId }),
   ]);
 

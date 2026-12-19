@@ -138,3 +138,9 @@
 - **Files:** `server/src/models/{RagDocument,RagChunk}.ts`, `server/src/services/rag/{chunker,storageBudget}.ts`, `server/src/scripts/initDb.ts`, `server/tests/rag-chunking-storage.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Run `npm.cmd test --workspace=server` to verify CV heading chunking, model/dim storage, and Atlas M0 storage budget calculations.
+
+## 2026-12-19 — Task R.3: Auto-Indexing CVs & Jobs, Model Re-Indexing & Vector Deletion
+- **What changed:** Built `server/src/services/rag/indexer.ts` (`indexUserCv`, `deleteUserCvVectors`, `deleteAllUserRagVectors`, `indexJobDocument`, `indexKnowledgeBaseGuide`, `reindexStaleDocuments`). Wired automatic CV indexing into `uploadResume`, vector deletion into `DELETE /api/profile/resume` and cascade `deleteUserAccount`, and automatic 30-day TTL job indexing into `runJobScan`. Added integration tests in `server/tests/rag-indexing.test.ts`.
+- **Files:** `server/src/services/rag/indexer.ts`, `server/src/controllers/profile.controller.ts`, `server/src/services/{scan,auth}.service.ts`, `server/tests/rag-indexing.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Upload a resume in `/dashboard/settings`, verify `ragdocuments`/`ragchunks` are created for your user ID, then click **Delete my CV** and confirm all your CV vectors are removed.

@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
 import { encryptApiKey } from "../services/aiQuota.service.js";
 import { extractAuditContext, recordAuditEvent } from "../services/audit.service.js";
+import { deleteUserCvVectors, indexUserCv } from "../services/rag/indexer.js";
 import { parseResumeBuffer, sanitizeResumeFileName } from "../services/resume.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { HttpError } from "../utils/HttpError.js";
@@ -71,6 +72,12 @@ export const uploadResume = asyncHandler(async (req: Request, res: Response) => 
   }
   await req.user.save();
 
+  await indexUserCv(String(req.user._id), text, safeName, {
+    localOnly: Boolean(req.user.localOnlyAiMode),
+  }).catch(() => {
+    // fail-soft so resume upload never breaks if vector indexing fails
+  });
+
   res.json({
     user: toUserView(req.user),
     extractedSkills,
@@ -81,7 +88,7 @@ export const deleteResume = asyncHandler(async (req: Request, res: Response) => 
   if (!req.user) throw new HttpError(401, "Authentication required");
   req.user.resumeText = "";
   req.user.resumeFileName = undefined;
-  await req.user.save();
+  await Promise.all([req.user.save(), deleteUserCvVectors(String(req.user._id))]);
 
   await recordAuditEvent({
     userId: String(req.user._id),

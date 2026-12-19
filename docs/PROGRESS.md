@@ -144,3 +144,9 @@
 - **Files:** `server/src/services/rag/indexer.ts`, `server/src/controllers/profile.controller.ts`, `server/src/services/{scan,auth}.service.ts`, `server/tests/rag-indexing.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Upload a resume in `/dashboard/settings`, verify `ragdocuments`/`ragchunks` are created for your user ID, then click **Delete my CV** and confirm all your CV vectors are removed.
+
+## 2026-12-19 — Task R.4: Hybrid Retrieval (RRF + MMR) & Per-User Isolation Tests
+- **What changed:** Built `server/src/services/rag/retrieval.ts` (`hybridRetrieve`, `cosineSimilarity`) combining BM25-like keyword scoring and L2-normalized vector cosine similarity via Reciprocal Rank Fusion (`k = 60`) and Maximal Marginal Relevance (`lambda = 0.72`) diversity selection. Strictly enforces `ownerId` filtering on every private (`cv`/`note`) query and rejects missing `ownerId` with `400`. Verified cross-user isolation and ranking in `server/tests/rag-retrieval.test.ts`.
+- **Files:** `server/src/services/rag/retrieval.ts`, `server/tests/rag-retrieval.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Run `npm.cmd test --workspace=server` to confirm User A can never retrieve User B's CV chunks even when searching User B's exact keywords.

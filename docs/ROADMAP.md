@@ -31,7 +31,7 @@
 - [x] R.1 Embedding provider chain: local Transformers.js model + free API + optional paid adapters; admin "Embedding Providers" section
 - [x] R.2 Chunking pipeline, documents/chunks schema, ownerId + TTL indexes, storage budget report
 - [x] R.3 Index CV on upload and jobs on sync; re-index when the embedding model changes; delete-my-CV removes vectors
-- [ ] R.4 Hybrid retrieval (keyword + vector, reciprocal rank fusion, MMR), per-user isolation tests
+- [x] R.4 Hybrid retrieval (keyword + vector, reciprocal rank fusion, MMR), per-user isolation tests
 - [ ] R.5 Grounded generation helper: delimited context, citations, "not found in your CV" behavior
 - [ ] R.6 Semantic job search and "jobs like this" recommendations
 - [ ] R.7 Curated knowledge base in /content/kb (our own written interview and career guides) indexed for the coach

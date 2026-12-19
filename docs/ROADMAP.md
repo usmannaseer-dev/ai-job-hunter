@@ -34,7 +34,7 @@
 - [x] R.4 Hybrid retrieval (keyword + vector, reciprocal rank fusion, MMR), per-user isolation tests
 - [x] R.5 Grounded generation helper: delimited context, citations, "not found in your CV" behavior
 - [x] R.6 Semantic job search and "jobs like this" recommendations
-- [ ] R.7 Curated knowledge base in /content/kb (our own written interview and career guides) indexed for the coach
+- [x] R.7 Curated knowledge base in /content/kb (our own written interview and career guides) indexed for the coach
 - [ ] R.8 Evals in Vitest: recall@5, groundedness, prompt-injection, cross-user isolation
 - [ ] R.9 Local-only privacy mode and consent prompt before sending CV text to external providers
 

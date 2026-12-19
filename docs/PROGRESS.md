@@ -162,3 +162,9 @@
 - **Files:** `server/src/services/rag/semanticJobs.ts`, `server/src/controllers/jobs.controller.ts`, `server/src/routes/jobs.routes.ts`, `server/tests/rag-semantic-jobs.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Call `GET /api/jobs/semantic-search?q=Next.js+TypeScript` and `GET /api/jobs/<jobId>/similar` to verify semantic ranking and exclusion of the source job.
+
+## 2026-12-19 — Task R.7: Curated Knowledge Base (/content/kb) Indexed for Coach
+- **What changed:** Authored 4 original Senior SWE career & interview markdown guides in `/content/kb/` (`ats-resume-guide.md`, `system-design-interview.md`, `remote-salary-negotiation.md`, `behavioral-star-framework.md`) and built `server/src/services/rag/kbLoader.ts` to index them into public `kb` chunks (`ownerId: null`). Added retrieval tests in `server/tests/rag-kb.test.ts`.
+- **Files:** `content/kb/{ats-resume-guide,system-design-interview,remote-salary-negotiation,behavioral-star-framework}.md`, `server/src/services/rag/kbLoader.ts`, `server/tests/rag-kb.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Run `npm.cmd test --workspace=server` to confirm all 4 markdown guides index cleanly and retrieve top-1 for topic queries.

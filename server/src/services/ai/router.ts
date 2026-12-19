@@ -7,6 +7,7 @@ import { decryptSecretKey } from "../../utils/keyCrypto.js";
 import { decryptApiKey } from "../aiQuota.service.js";
 import { freeAdapters } from "./adapters/index.js";
 import { CircuitBreakerRegistry, withExponentialBackoff } from "./circuitBreaker.js";
+import { fitToTokenBudget, selectModelTier } from "./tokenBudget.js";
 import type {
   AiEmbedResponse,
   AiJsonRequest,
@@ -286,8 +287,22 @@ export class AiRouter {
 
     for (const candidate of chain) {
       try {
+        const tier = selectModelTier(req.task);
+        const budgeted = fitToTokenBudget(
+          req,
+          candidate.adapter.capabilities.maxInputTokens,
+          req.maxOutputTokens ?? 1024
+        );
+        const callConfig: ProviderCallConfig = {
+          ...(candidate.config ?? {}),
+          model:
+            candidate.config?.model ??
+            (tier === "fast"
+              ? candidate.adapter.defaultFastModel
+              : candidate.adapter.defaultStrongModel),
+        };
         const res = await withExponentialBackoff(
-          () => candidate.adapter.generateText(req, candidate.config),
+          () => candidate.adapter.generateText(budgeted.req, callConfig),
           { maxRetries: candidate.adapter.id === "local-rule" ? 0 : 1, baseDelayMs: options?.retryBaseDelayMs ?? 150 }
         );
         this.breaker.recordSuccess(candidate.adapter.id);
@@ -341,8 +356,26 @@ export class AiRouter {
 
     for (const candidate of chain) {
       try {
+        const tier = selectModelTier(req.task);
+        const budgeted = fitToTokenBudget(
+          req,
+          candidate.adapter.capabilities.maxInputTokens,
+          req.maxOutputTokens ?? 1024
+        );
+        const callConfig: ProviderCallConfig = {
+          ...(candidate.config ?? {}),
+          model:
+            candidate.config?.model ??
+            (tier === "fast"
+              ? candidate.adapter.defaultFastModel
+              : candidate.adapter.defaultStrongModel),
+        };
         const res = await withExponentialBackoff(
-          () => candidate.adapter.generateJSON(req, candidate.config),
+          () =>
+            candidate.adapter.generateJSON(
+              { ...req, prompt: budgeted.req.prompt, history: budgeted.req.history },
+              callConfig
+            ),
           { maxRetries: candidate.adapter.id === "local-rule" ? 0 : 1, baseDelayMs: options?.retryBaseDelayMs ?? 150 }
         );
         this.breaker.recordSuccess(candidate.adapter.id);
@@ -372,7 +405,21 @@ export class AiRouter {
     for (const candidate of chain) {
       let emitted = false;
       try {
-        for await (const chunk of candidate.adapter.stream(req, candidate.config)) {
+        const tier = selectModelTier(req.task);
+        const budgeted = fitToTokenBudget(
+          req,
+          candidate.adapter.capabilities.maxInputTokens,
+          req.maxOutputTokens ?? 1024
+        );
+        const callConfig: ProviderCallConfig = {
+          ...(candidate.config ?? {}),
+          model:
+            candidate.config?.model ??
+            (tier === "fast"
+              ? candidate.adapter.defaultFastModel
+              : candidate.adapter.defaultStrongModel),
+        };
+        for await (const chunk of candidate.adapter.stream(budgeted.req, callConfig)) {
           emitted = true;
           yield chunk;
         }

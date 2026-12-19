@@ -16,7 +16,7 @@
 - [x] 2.4 Admin "AI Providers" page: add/rotate/delete encrypted keys (masked), test connection, priority, usage stats
 - [x] 2.5 User settings: personal keys, delete keys, consent for sending CV to external AI
 - [x] 2.6 Versioned prompt library with Zod JSON schemas and injection defenses
-- [ ] 2.7 Task-based model routing (cheap for classify/extract, strong for writing), token budgeting, SSE streaming helper
+- [x] 2.7 Task-based model routing (cheap for classify/extract, strong for writing), token budgeting, SSE streaming helper
 - [ ] 2.8 Paid adapters as code only (OpenAI, Anthropic), disabled until a key is added; no keys in repo
 - [ ] 2.9 AI call observability (TTL collection, no prompt content or keys) and admin usage/error charts
 

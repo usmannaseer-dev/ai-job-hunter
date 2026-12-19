@@ -78,3 +78,9 @@
 - **Files:** `server/src/services/ai/{promptSanitizer,prompts}.ts`, `server/tests/prompt-library.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Run `npm.cmd test --workspace=server` to verify hostile prompt-injection payloads are neutralized and Zod schemas reject malformed outputs.
+
+## 2026-12-19 — Task 2.7: Task-Based Model Routing, Token Budgeting & SSE Helper
+- **What changed:** Added `server/src/services/ai/tokenBudget.ts` (`selectModelTier` routing `classify`/`extract`/`score` to fast models and `write`/`coach` to strong models; `fitToTokenBudget` trimming oldest history first and truncating oversized prompts) and wired it into `AiRouter`. Added reusable `server/src/services/ai/sseHelper.ts` for Express SSE streaming with client-disconnect handling. Added 3 tests in `server/tests/ai-budget-sse.test.ts`.
+- **Files:** `server/src/services/ai/{tokenBudget,sseHelper,router}.ts`, `server/tests/ai-budget-sse.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Run `npm.cmd test --workspace=server` to verify model tier selection, token trimming, and SSE chunk/done event framing.

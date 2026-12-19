@@ -25,3 +25,17 @@ server/.env.*
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+
+# Agent instructions & local-only docs (never push to public GitHub)
+.agents/
+.gemini/
+.geminiignore
+GEMINI.md
+CHANGELOG-KIT.md
+SETUP.md
+HOST_API_GUIDE.md
+SECURITY.md
+docs/AUDIT.md
+docs/KICKOFF.md
+docs/UPDATE_PROMPT.md

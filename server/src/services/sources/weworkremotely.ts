@@ -5,6 +5,9 @@ const rssParser = new Parser();
 
 export const weWorkRemotelyAdapter: JobSourceAdapter = {
   name: "weworkremotely",
+  displayName: "We Work Remotely",
+  attributionUrl: "https://weworkremotely.com",
+  requiresAttribution: true,
   async fetchJobs(): Promise<NormalizedJob[]> {
     const feed = await rssParser.parseURL(
       "https://weworkremotely.com/categories/remote-programming-jobs.rss"

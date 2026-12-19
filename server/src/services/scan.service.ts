@@ -3,6 +3,11 @@ import { logger } from "../config/logger.js";
 import { Job } from "../models/Job.js";
 import { ScanRun, type IScanRun, type ScanTrigger } from "../models/ScanRun.js";
 import { arbeitnowAdapter } from "./sources/arbeitnow.js";
+import {
+  listSourceHealth,
+  recordSourceFailure,
+  recordSourceSuccess,
+} from "./sources/registry.js";
 import { remoteOkAdapter } from "./sources/remoteok.js";
 import { remotiveAdapter } from "./sources/remotive.js";
 import {
@@ -29,6 +34,10 @@ export function resetJobSourceAdapters(): void {
   activeAdapters = DEFAULT_ADAPTERS;
 }
 
+export function getJobSourcesHealth() {
+  return listSourceHealth(activeAdapters);
+}
+
 export function computeJobFingerprint(job: Pick<NormalizedJob, "company" | "title">): string {
   const normalized = `${job.company.toLowerCase().trim()}|${job.title.toLowerCase().trim()}`;
   return crypto.createHash("sha256").update(normalized).digest("hex");
@@ -42,7 +51,19 @@ export async function runJobScan(trigger: ScanTrigger = "manual"): Promise<IScan
     startedAt: new Date(),
   });
 
-  const results = await Promise.allSettled(activeAdapters.map((a) => a.fetchJobs()));
+  const results = await Promise.allSettled(
+    activeAdapters.map(async (adapter) => {
+      const started = Date.now();
+      try {
+        const jobs = await adapter.fetchJobs();
+        recordSourceSuccess(adapter, jobs.length, Date.now() - started);
+        return jobs;
+      } catch (err) {
+        recordSourceFailure(adapter, err, Date.now() - started);
+        throw err;
+      }
+    })
+  );
   const allJobs: NormalizedJob[] = [];
   const errors: string[] = [];
 

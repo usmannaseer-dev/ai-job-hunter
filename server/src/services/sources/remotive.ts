@@ -14,8 +14,13 @@ interface RemotiveApiJob {
 
 export const remotiveAdapter: JobSourceAdapter = {
   name: "remotive",
+  displayName: "Remotive",
+  attributionUrl: "https://remotive.com",
+  requiresAttribution: true,
   async fetchJobs(): Promise<NormalizedJob[]> {
-    const res = await fetch("https://remotive.com/api/remote-jobs?category=software-dev&limit=40");
+    const res = await fetch("https://remotive.com/api/remote-jobs?category=software-dev&limit=40", {
+      signal: AbortSignal.timeout(10_000),
+    });
     if (!res.ok) throw new Error(`Remotive HTTP ${res.status}`);
     const data = (await res.json()) as { jobs?: RemotiveApiJob[] };
 

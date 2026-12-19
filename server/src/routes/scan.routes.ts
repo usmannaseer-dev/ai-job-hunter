@@ -10,5 +10,6 @@ router.post("/trigger", requireScanSecret, scanController.triggerWebhookScan);
 router.post("/run", requireScanSecret, scanController.triggerWebhookScan);
 router.post("/manual", authenticate, scanRateLimiter, scanController.triggerManualScan);
 router.get("/runs", authenticate, scanController.listScanRuns);
+router.get("/sources", scanController.listJobSources);
 
 export default router;

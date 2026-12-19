@@ -96,3 +96,9 @@
 - **Files:** `server/src/models/AiCallLog.ts`, `server/src/services/ai/{observability,router}.ts`, `server/src/controllers/adminAi.controller.ts`, `server/src/routes/admin.routes.ts`, `server/src/scripts/initDb.ts`, `client/src/components/admin/AiProvidersPanel.tsx`, `client/src/app/admin/page.test.tsx`, `server/tests/ai-observability.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Sign in as admin, visit `/admin`, and inspect the **AI Call Observability** section for per-provider call volume, cache hits, average latency, and error-class badges.
+
+## 2026-12-19 — Task 3.1: Job Source Provider Adapter Pattern & Health Registry
+- **What changed:** Extended `JobSourceAdapter` with attribution metadata (`displayName`, `attributionUrl`, `requiresAttribution`) and added 10s request timeouts across Remotive, RemoteOK, We Work Remotely, and Arbeitnow. Added `server/src/services/sources/registry.ts` tracking per-source `lastRunAt`, `lastStatus`, `lastCount`, `latencyMs`, and `lastError`, exposed via `GET /api/scan/sources` while preserving SHA-256 deduplication and 30-day partial TTL cleanup.
+- **Files:** `server/src/services/sources/{types,registry,remotive,remoteok,weworkremotely,arbeitnow}.ts`, `server/src/services/scan.service.ts`, `server/src/controllers/scan.controller.ts`, `server/src/routes/scan.routes.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Call `GET /api/scan/sources` and verify attribution URLs and live health status per source.

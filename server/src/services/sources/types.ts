@@ -19,7 +19,22 @@ export interface NormalizedJob {
 
 export interface JobSourceAdapter {
   name: JobSource;
+  displayName?: string;
+  attributionUrl?: string;
+  requiresAttribution?: boolean;
   fetchJobs: () => Promise<NormalizedJob[]>;
+}
+
+export interface JobSourceHealth {
+  name: JobSource;
+  displayName: string;
+  attributionUrl: string;
+  requiresAttribution: boolean;
+  lastRunAt: string | null;
+  lastStatus: "idle" | "ok" | "error";
+  lastCount: number;
+  latencyMs: number | null;
+  lastError: string | null;
 }
 
 export function stripHtml(input: string): string {

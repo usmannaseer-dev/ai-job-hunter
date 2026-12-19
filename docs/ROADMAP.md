@@ -21,7 +21,7 @@
 - [x] 2.9 AI call observability (TTL collection, no prompt content or keys) and admin usage/error charts
 
 ## Stage 3: Jobs and CV
-- [ ] 3.1 Provider adapter pattern for job sources; keep dedupe and TTL
+- [x] 3.1 Provider adapter pattern for job sources; keep dedupe and TTL
 - [ ] 3.2 Add free sources (Jobicy, Himalayas, The Muse; verify terms) with source attribution and health status
 - [ ] 3.3 Filters, search, pagination, "posted within"
 - [ ] 3.4 Optional CV upload (PDF/DOCX), editable parsed profile, delete-my-CV

@@ -14,8 +14,13 @@ interface ArbeitnowItem {
 
 export const arbeitnowAdapter: JobSourceAdapter = {
   name: "arbeitnow",
+  displayName: "Arbeitnow",
+  attributionUrl: "https://www.arbeitnow.com",
+  requiresAttribution: true,
   async fetchJobs(): Promise<NormalizedJob[]> {
-    const res = await fetch("https://www.arbeitnow.com/api/job-board-api");
+    const res = await fetch("https://www.arbeitnow.com/api/job-board-api", {
+      signal: AbortSignal.timeout(10_000),
+    });
     if (!res.ok) throw new Error(`Arbeitnow HTTP ${res.status}`);
     const payload = (await res.json()) as { data?: ArbeitnowItem[] };
 

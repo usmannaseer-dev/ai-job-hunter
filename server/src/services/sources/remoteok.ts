@@ -15,9 +15,13 @@ interface RemoteOkItem {
 
 export const remoteOkAdapter: JobSourceAdapter = {
   name: "remoteok",
+  displayName: "RemoteOK",
+  attributionUrl: "https://remoteok.com",
+  requiresAttribution: true,
   async fetchJobs(): Promise<NormalizedJob[]> {
     const res = await fetch("https://remoteok.com/api", {
       headers: { "User-Agent": "AI-Job-Hunter/1.0" },
+      signal: AbortSignal.timeout(10_000),
     });
     if (!res.ok) throw new Error(`RemoteOK HTTP ${res.status}`);
     const rows = (await res.json()) as RemoteOkItem[];

@@ -72,3 +72,9 @@
 - **Files:** `server/src/models/User.ts`, `server/src/views/user.view.ts`, `server/src/routes/profile.routes.ts`, `server/src/controllers/profile.controller.ts`, `server/src/services/ai/router.ts`, `client/src/types/index.ts`, `client/src/app/dashboard/settings/page.tsx`, `server/tests/user-ai-settings.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Open `/dashboard/settings`, toggle External AI Consent and Local-Only Privacy Mode, save a personal provider key, verify only the masked key is shown, and delete it with one click.
+
+## 2026-12-19 — Task 2.6: Versioned Prompt Library & Prompt Injection Defenses
+- **What changed:** Created `server/src/services/ai/promptSanitizer.ts` (`sanitizeUntrustedText`, `delimitUntrusted`, `UNTRUSTED_DATA_SYSTEM_RULE`) to strip control phrases and escape delimiter tags on untrusted CV/JD/retrieved text, and `server/src/services/ai/prompts.ts` with versioned prompt builders (`match-v1`, `bullets-v1`, `interview-v1`, `jd-v1`, `coach-v1`) and Zod output schemas. Added 3 tests in `server/tests/prompt-library.test.ts`.
+- **Files:** `server/src/services/ai/{promptSanitizer,prompts}.ts`, `server/tests/prompt-library.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Run `npm.cmd test --workspace=server` to verify hostile prompt-injection payloads are neutralized and Zod schemas reject malformed outputs.

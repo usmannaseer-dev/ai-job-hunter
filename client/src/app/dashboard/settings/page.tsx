@@ -19,6 +19,10 @@ export default function SettingsPage() {
   const [minSalaryUsd, setMinSalaryUsd] = useState(100000);
   const [alertEmailEnabled, setAlertEmailEnabled] = useState(false);
   const [alertMinScore, setAlertMinScore] = useState(75);
+  const [aiExternalConsent, setAiExternalConsent] = useState(false);
+  const [localOnlyAiMode, setLocalOnlyAiMode] = useState(false);
+  const [selectedProvider, setSelectedProvider] = useState("groq");
+  const [providerKeyInput, setProviderKeyInput] = useState("");
   const [resumeText, setResumeText] = useState("");
   const [geminiApiKey, setGeminiApiKey] = useState("");
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
@@ -35,6 +39,8 @@ export default function SettingsPage() {
     setMinSalaryUsd(user.minSalaryUsd);
     setAlertEmailEnabled(user.alertEmailEnabled);
     setAlertMinScore(user.alertMinScore);
+    setAiExternalConsent(Boolean(user.aiExternalConsent));
+    setLocalOnlyAiMode(Boolean(user.localOnlyAiMode));
     setResumeText(user.resumeText);
   }, [user]);
 
@@ -55,6 +61,8 @@ export default function SettingsPage() {
           minSalaryUsd: Number(minSalaryUsd),
           alertEmailEnabled,
           alertMinScore: Number(alertMinScore),
+          aiExternalConsent,
+          localOnlyAiMode,
           resumeText,
         }),
       });
@@ -117,6 +125,44 @@ export default function SettingsPage() {
       setStatusMessage(`Parsed ${file.name} and detected ${data.extractedSkills.length} skills.`);
     } catch (err) {
       setStatusMessage(err instanceof Error ? err.message : "Resume upload failed");
+    }
+  };
+
+  const handleSavePersonalProviderKey = async () => {
+    if (!providerKeyInput.trim()) return;
+    setSaving(true);
+    setStatusMessage(null);
+    try {
+      const data = await apiFetch<{ user: UserProfile }>(
+        `/profile/ai-keys/${selectedProvider}`,
+        {
+          method: "PUT",
+          body: JSON.stringify({ apiKey: providerKeyInput.trim() }),
+        }
+      );
+      setUser(data.user);
+      setProviderKeyInput("");
+      setStatusMessage(`Saved encrypted personal ${selectedProvider} key.`);
+    } catch (err) {
+      setStatusMessage(err instanceof Error ? err.message : "Failed to save personal key");
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleDeletePersonalProviderKey = async (providerId: string) => {
+    setSaving(true);
+    setStatusMessage(null);
+    try {
+      const data = await apiFetch<{ user: UserProfile }>(`/profile/ai-keys/${providerId}`, {
+        method: "DELETE",
+      });
+      setUser(data.user);
+      setStatusMessage(`Removed personal ${providerId} key.`);
+    } catch (err) {
+      setStatusMessage(err instanceof Error ? err.message : "Failed to remove key");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -305,6 +351,101 @@ export default function SettingsPage() {
               {saving ? "Saving..." : "Save Profile"}
             </Button>
           </form>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-base">
+            <KeyRound className="h-4 w-4 text-indigo-500" />
+            AI Privacy Consent &amp; Personal Provider Keys
+          </CardTitle>
+          <CardDescription>
+            Control whether your CV text can be sent to external AI providers, or add your own
+            free-tier keys (Groq, OpenRouter, Gemini, Hugging Face, etc.) encrypted with
+            AES-256-GCM.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="space-y-2">
+            <label className="flex items-start gap-2.5 text-sm">
+              <input
+                type="checkbox"
+                checked={aiExternalConsent}
+                onChange={(e) => setAiExternalConsent(e.target.checked)}
+                className="mt-1 accent-indigo-600"
+              />
+              <span>
+                I consent to sending my CV/profile excerpts to configured external AI providers for
+                scoring, resume tailoring, and career coaching.
+              </span>
+            </label>
+            <label className="flex items-start gap-2.5 text-sm">
+              <input
+                type="checkbox"
+                checked={localOnlyAiMode}
+                onChange={(e) => setLocalOnlyAiMode(e.target.checked)}
+                className="mt-1 accent-indigo-600"
+              />
+              <span>
+                <strong>Local-Only Privacy Mode:</strong> Never send my CV to external AI APIs; use
+                zero-key local rule-based scoring and embeddings only.
+              </span>
+            </label>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 pt-2">
+            <select
+              aria-label="Personal AI Provider"
+              value={selectedProvider}
+              onChange={(e) => setSelectedProvider(e.target.value)}
+              className="h-9 rounded-md border border-slate-300 bg-white px-3 text-sm text-slate-900"
+            >
+              <option value="gemini">Gemini (Free Tier)</option>
+              <option value="groq">Groq (Free Tier)</option>
+              <option value="openrouter">OpenRouter (:free models)</option>
+              <option value="huggingface">Hugging Face</option>
+              <option value="openai">OpenAI (Paid BYOK)</option>
+              <option value="anthropic">Anthropic (Paid BYOK)</option>
+            </select>
+            <Input
+              type="password"
+              value={providerKeyInput}
+              onChange={(e) => setProviderKeyInput(e.target.value)}
+              placeholder="Paste personal API key..."
+              className="max-w-xs"
+            />
+            <Button
+              type="button"
+              size="sm"
+              disabled={saving || !providerKeyInput.trim()}
+              onClick={() => void handleSavePersonalProviderKey()}
+            >
+              Save Key
+            </Button>
+          </div>
+
+          {(user?.personalAiKeys?.length ?? 0) > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {user?.personalAiKeys?.map((k) => (
+                <div
+                  key={k.providerId}
+                  className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs"
+                >
+                  <span className="font-semibold capitalize">{k.providerId}</span>
+                  <span className="font-mono text-slate-500">{k.keyMask}</span>
+                  <button
+                    type="button"
+                    aria-label={`Delete ${k.providerId} key`}
+                    onClick={() => void handleDeletePersonalProviderKey(k.providerId)}
+                    className="text-rose-600 hover:underline"
+                  >
+                    Delete
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </CardContent>
       </Card>
 

@@ -35,8 +35,18 @@ const updateProfileSchema = z.object({
   resumeText: z.string().max(30000).optional(),
   alertEmailEnabled: z.boolean().optional(),
   alertMinScore: z.number().int().min(0).max(100).optional(),
+  aiExternalConsent: z.boolean().optional(),
+  localOnlyAiMode: z.boolean().optional(),
   geminiApiKey: z.string().trim().min(10).max(256).optional(),
   clearGeminiApiKey: z.boolean().optional(),
+});
+
+const personalKeyParamSchema = z.object({
+  providerId: z.enum(["gemini", "groq", "openrouter", "cloudflare", "huggingface", "openai", "anthropic"]),
+});
+
+const personalKeyBodySchema = z.object({
+  apiKey: z.string().trim().min(8).max(256),
 });
 
 const router = Router();
@@ -44,6 +54,16 @@ const router = Router();
 router.use(authenticate);
 router.get("/", profileController.getProfile);
 router.patch("/", validate({ body: updateProfileSchema }), profileController.updateProfile);
+router.put(
+  "/ai-keys/:providerId",
+  validate({ params: personalKeyParamSchema, body: personalKeyBodySchema }),
+  profileController.savePersonalAiKey
+);
+router.delete(
+  "/ai-keys/:providerId",
+  validate({ params: personalKeyParamSchema }),
+  profileController.deletePersonalAiKey
+);
 router.post("/resume", upload.single("resume"), profileController.uploadResume);
 
 export default router;

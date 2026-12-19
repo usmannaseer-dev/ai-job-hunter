@@ -17,6 +17,9 @@ export interface UserView {
   alertEmailEnabled: boolean;
   alertMinScore: number;
   hasCustomApiKey: boolean;
+  personalAiKeys: Array<{ providerId: string; keyMask: string }>;
+  aiExternalConsent: boolean;
+  localOnlyAiMode: boolean;
   aiQuota: {
     usedToday: number;
     dailyLimit: number;
@@ -32,7 +35,11 @@ function getTodayUtc(): string {
 export function toUserView(user: IUser): UserView {
   const today = getTodayUtc();
   const usedToday = user.aiUsageDate === today ? user.aiCallsToday : 0;
-  const hasCustomApiKey = Boolean(user.encryptedGeminiApiKey);
+  const personalAiKeys = (user.personalAiKeys ?? []).map((k) => ({
+    providerId: k.providerId,
+    keyMask: k.keyMask,
+  }));
+  const hasCustomApiKey = Boolean(user.encryptedGeminiApiKey) || personalAiKeys.length > 0;
   const isUnlimited = user.role === "admin" || hasCustomApiKey;
 
   return {
@@ -51,6 +58,9 @@ export function toUserView(user: IUser): UserView {
     alertEmailEnabled: user.alertEmailEnabled,
     alertMinScore: user.alertMinScore,
     hasCustomApiKey,
+    personalAiKeys,
+    aiExternalConsent: Boolean(user.aiExternalConsent),
+    localOnlyAiMode: Boolean(user.localOnlyAiMode),
     aiQuota: {
       usedToday,
       dailyLimit: env.DAILY_AI_LIMIT,

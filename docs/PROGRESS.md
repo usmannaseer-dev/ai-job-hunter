@@ -66,3 +66,9 @@
 - **Files:** `server/src/utils/keyCrypto.ts`, `server/src/models/{AiProviderConfig,AuditLog}.ts`, `server/src/controllers/adminAi.controller.ts`, `server/src/routes/admin.routes.ts`, `server/src/scripts/initDb.ts`, `client/src/components/admin/AiProvidersPanel.tsx`, `client/src/app/admin/{page,page.test}.tsx`, `server/tests/admin-ai-providers.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** Uses `AI_KEY_ENCRYPTION_SECRET` (added in Task 2.2).
 - **Manual test steps:** Sign in as admin, visit `/admin`, verify the AI Providers panel lists all free providers with "Get a free key" links, test the `local-rule` connection, and toggle the Global Kill Switch.
+
+## 2026-12-19 — Task 2.5: User Personal AI Keys, Delete Keys & External CV Consent
+- **What changed:** Added `personalAiKeys` (AES-256-GCM encrypted with masked display), `aiExternalConsent` (default `false`), and `localOnlyAiMode` (default `false`) to `User` and `UserView`. Added `PUT /api/profile/ai-keys/:providerId` and `DELETE /api/profile/ai-keys/:providerId` with Zod validation and audit logging. Updated `AiRouter` to honor `localOnlyAiMode` (strictly routing to `local-rule`) and user multi-provider BYOK keys. Added Privacy Consent & Personal Provider Keys card to `/dashboard/settings` and integration tests in `server/tests/user-ai-settings.test.ts`.
+- **Files:** `server/src/models/User.ts`, `server/src/views/user.view.ts`, `server/src/routes/profile.routes.ts`, `server/src/controllers/profile.controller.ts`, `server/src/services/ai/router.ts`, `client/src/types/index.ts`, `client/src/app/dashboard/settings/page.tsx`, `server/tests/user-ai-settings.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Open `/dashboard/settings`, toggle External AI Consent and Local-Only Privacy Mode, save a personal provider key, verify only the masked key is shown, and delete it with one click.

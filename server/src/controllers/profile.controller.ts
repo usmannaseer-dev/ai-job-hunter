@@ -4,6 +4,8 @@ import { extractAuditContext, recordAuditEvent } from "../services/audit.service
 import { parseResumeBuffer } from "../services/resume.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { HttpError } from "../utils/HttpError.js";
+import { encryptSecretKey, maskApiKey } from "../utils/keyCrypto.js";
+import { getParamString } from "../utils/params.js";
 import { toUserView } from "../views/user.view.js";
 
 export const getProfile = asyncHandler(async (req: Request, res: Response) => {
@@ -24,6 +26,8 @@ export const updateProfile = asyncHandler(async (req: Request, res: Response) =>
     "resumeText",
     "alertEmailEnabled",
     "alertMinScore",
+    "aiExternalConsent",
+    "localOnlyAiMode",
   ] as const;
 
   for (const field of fields) {
@@ -70,4 +74,52 @@ export const uploadResume = asyncHandler(async (req: Request, res: Response) => 
     user: toUserView(req.user),
     extractedSkills,
   });
+});
+
+export const savePersonalAiKey = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) throw new HttpError(401, "Authentication required");
+  const providerId = getParamString(req, "providerId");
+  const rawKey = (req.body.apiKey as string).trim();
+  const encryptedKey = encryptSecretKey(rawKey);
+  const keyMask = maskApiKey(rawKey);
+
+  const list = req.user.personalAiKeys ?? [];
+  const idx = list.findIndex((k) => k.providerId === providerId);
+  if (idx >= 0) {
+    list[idx] = { providerId, encryptedKey, keyMask, updatedAt: new Date() };
+  } else {
+    list.push({ providerId, encryptedKey, keyMask, updatedAt: new Date() });
+  }
+  req.user.personalAiKeys = list;
+  await req.user.save();
+
+  await recordAuditEvent({
+    userId: String(req.user._id),
+    action: "profile.byok.updated",
+    context: extractAuditContext(req),
+    metadata: { providerId },
+  });
+
+  res.json({ user: toUserView(req.user) });
+});
+
+export const deletePersonalAiKey = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) throw new HttpError(401, "Authentication required");
+  const providerId = getParamString(req, "providerId");
+  req.user.personalAiKeys = (req.user.personalAiKeys ?? []).filter(
+    (k) => k.providerId !== providerId
+  );
+  if (providerId === "gemini") {
+    req.user.encryptedGeminiApiKey = undefined;
+  }
+  await req.user.save();
+
+  await recordAuditEvent({
+    userId: String(req.user._id),
+    action: "profile.byok.cleared",
+    context: extractAuditContext(req),
+    metadata: { providerId },
+  });
+
+  res.json({ user: toUserView(req.user) });
 });

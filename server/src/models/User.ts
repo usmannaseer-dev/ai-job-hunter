@@ -2,6 +2,13 @@ import mongoose, { Schema, type Document } from "mongoose";
 
 export type UserRole = "user" | "admin";
 
+export interface IPersonalAiKey {
+  providerId: string;
+  encryptedKey: string;
+  keyMask: string;
+  updatedAt: Date;
+}
+
 export interface IUser extends Document {
   email: string;
   passwordHash: string;
@@ -18,6 +25,9 @@ export interface IUser extends Document {
   alertEmailEnabled: boolean;
   alertMinScore: number;
   encryptedGeminiApiKey?: string;
+  personalAiKeys: IPersonalAiKey[];
+  aiExternalConsent: boolean;
+  localOnlyAiMode: boolean;
   aiUsageDate?: string;
   aiCallsToday: number;
   failedLoginAttempts: number;
@@ -50,6 +60,19 @@ const userSchema = new Schema<IUser>(
     alertEmailEnabled: { type: Boolean, default: false },
     alertMinScore: { type: Number, default: 75, min: 0, max: 100 },
     encryptedGeminiApiKey: { type: String },
+    personalAiKeys: {
+      type: [
+        {
+          providerId: { type: String, required: true },
+          encryptedKey: { type: String, required: true },
+          keyMask: { type: String, required: true },
+          updatedAt: { type: Date, default: Date.now },
+        },
+      ],
+      default: [],
+    },
+    aiExternalConsent: { type: Boolean, default: false },
+    localOnlyAiMode: { type: Boolean, default: false },
     aiUsageDate: { type: String },
     aiCallsToday: { type: Number, default: 0, min: 0 },
     failedLoginAttempts: { type: Number, default: 0, min: 0 },

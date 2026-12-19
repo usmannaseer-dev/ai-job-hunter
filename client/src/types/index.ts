@@ -14,6 +14,9 @@ export interface UserProfile {
   alertMinScore: number;
   role?: "user" | "admin";
   hasCustomApiKey?: boolean;
+  personalAiKeys?: Array<{ providerId: string; keyMask: string }>;
+  aiExternalConsent?: boolean;
+  localOnlyAiMode?: boolean;
   aiQuota?: {
     usedToday: number;
     dailyLimit: number;

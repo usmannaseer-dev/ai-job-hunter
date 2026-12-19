@@ -3,6 +3,7 @@ import { env } from "../../config/env.js";
 import { logger } from "../../config/logger.js";
 import { AiResponseCache } from "../../models/AiResponseCache.js";
 import type { IUser } from "../../models/User.js";
+import { decryptSecretKey } from "../../utils/keyCrypto.js";
 import { decryptApiKey } from "../aiQuota.service.js";
 import { freeAdapters } from "./adapters/index.js";
 import { CircuitBreakerRegistry, withExponentialBackoff } from "./circuitBreaker.js";
@@ -143,7 +144,9 @@ export class AiRouter {
     const chain: CandidateCall[] = [];
     const seen = new Set<string>();
 
-    if (!this.killSwitchActive) {
+    const localOnly = Boolean(options?.user?.localOnlyAiMode);
+
+    if (!this.killSwitchActive && !localOnly) {
       // 1. Explicit per-request BYOK override
       if (options?.userProviderOverride) {
         const adapter = this.adapters.get(options.userProviderOverride.providerId);
@@ -161,7 +164,20 @@ export class AiRouter {
         }
       }
 
-      // 2. Stored user BYOK Gemini key
+      // 2. Stored user multi-provider BYOK keys
+      for (const entry of options?.user?.personalAiKeys ?? []) {
+        const adapter = this.adapters.get(entry.providerId as AiProviderId);
+        if (!adapter || seen.has(`byok:${adapter.id}`)) continue;
+        try {
+          const decrypted = decryptSecretKey(entry.encryptedKey);
+          chain.push({ adapter, config: { apiKey: decrypted }, usesHostKey: false });
+          seen.add(`byok:${adapter.id}`);
+        } catch (err) {
+          logger.warn({ err, providerId: entry.providerId }, "Failed to decrypt personal BYOK key");
+        }
+      }
+
+      // 2b. Legacy stored user BYOK Gemini key
       if (options?.user?.encryptedGeminiApiKey && !seen.has("byok:gemini")) {
         const gemini = this.adapters.get("gemini");
         if (gemini) {

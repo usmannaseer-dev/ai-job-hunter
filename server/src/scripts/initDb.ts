@@ -1,6 +1,7 @@
 import mongoose from "mongoose";
 import { connectDb, disconnectDb, getDbStatus } from "../config/db.js";
 import { logger } from "../config/logger.js";
+import { AiCallLog } from "../models/AiCallLog.js";
 import { AiProviderConfig } from "../models/AiProviderConfig.js";
 import { AiResponseCache } from "../models/AiResponseCache.js";
 import { Application } from "../models/Application.js";
@@ -25,6 +26,7 @@ const MODELS = [
   RefreshToken,
   AiResponseCache,
   AiProviderConfig,
+  AiCallLog,
 ];
 
 async function initDb() {

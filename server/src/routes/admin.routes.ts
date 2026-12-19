@@ -49,6 +49,7 @@ router.patch(
   adminController.updateUserRole
 );
 router.get("/ai-providers", adminAiController.listAdminAiProviders);
+router.get("/ai-metrics", adminAiController.getAdminAiMetrics);
 router.put(
   "/ai-providers/:providerId",
   validate({ params: providerParamSchema, body: upsertProviderSchema }),

@@ -30,8 +30,22 @@ interface AdminAiProvider {
   lastTestMessage: string | null;
 }
 
+interface AiMetricsSummary {
+  totalCalls: number;
+  byProvider: Array<{
+    providerId: string;
+    calls: number;
+    errors: number;
+    cached: number;
+    avgLatencyMs: number;
+    totalTokens: number;
+  }>;
+  byErrorClass: Array<{ errorClass: string; count: number }>;
+}
+
 export function AiProvidersPanel() {
   const [providers, setProviders] = useState<AdminAiProvider[]>([]);
+  const [metrics, setMetrics] = useState<AiMetricsSummary | null>(null);
   const [killSwitchActive, setKillSwitchActive] = useState(false);
   const [keyDrafts, setKeyDrafts] = useState<Record<string, string>>({});
   const [priorityDrafts, setPriorityDrafts] = useState<Record<string, number>>({});
@@ -40,12 +54,18 @@ export function AiProvidersPanel() {
 
   const loadProviders = useCallback(async () => {
     try {
-      const data = await apiFetch<{
-        killSwitchActive: boolean;
-        providers: AdminAiProvider[];
-      }>("/admin/ai-providers");
+      const [data, metricsRes] = await Promise.all([
+        apiFetch<{
+          killSwitchActive: boolean;
+          providers: AdminAiProvider[];
+        }>("/admin/ai-providers"),
+        apiFetch<AiMetricsSummary>("/admin/ai-metrics").catch(() => null),
+      ]);
       setKillSwitchActive(data.killSwitchActive);
       setProviders(data.providers);
+      if (metricsRes && Array.isArray(metricsRes.byProvider)) {
+        setMetrics(metricsRes);
+      }
       const nextPriorities: Record<string, number> = {};
       for (const p of data.providers) {
         nextPriorities[p.providerId] = p.priority;
@@ -266,6 +286,57 @@ export function AiProvidersPanel() {
             );
           })}
         </div>
+
+        {metrics && (
+          <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold text-slate-900">
+                AI Call Observability (30-Day TTL · Zero Prompt/Key Storage)
+              </h3>
+              <span className="text-xs text-slate-500">Total calls: {metrics.totalCalls}</span>
+            </div>
+            {metrics.byProvider.length === 0 ? (
+              <p className="text-xs text-slate-500">No AI calls recorded yet.</p>
+            ) : (
+              <div className="space-y-2">
+                {metrics.byProvider.map((row) => {
+                  const pct =
+                    metrics.totalCalls > 0
+                      ? Math.max(6, Math.round((row.calls / metrics.totalCalls) * 100))
+                      : 0;
+                  return (
+                    <div key={row.providerId} className="space-y-1 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-mono font-medium text-slate-800">
+                          {row.providerId}
+                        </span>
+                        <span className="text-slate-500">
+                          {row.calls} calls · {row.cached} cached · {row.errors} errors ·{" "}
+                          {row.avgLatencyMs}ms avg
+                        </span>
+                      </div>
+                      <div className="h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div
+                          className="h-full rounded-full bg-indigo-500"
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+            {metrics.byErrorClass.length > 0 && (
+              <div className="flex flex-wrap gap-2 pt-1">
+                {metrics.byErrorClass.map((e) => (
+                  <Badge key={e.errorClass} variant="warning">
+                    {e.errorClass}: {e.count}
+                  </Badge>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
       </CardContent>
     </Card>
   );

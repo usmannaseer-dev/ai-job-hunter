@@ -30,6 +30,22 @@ vi.mock("@/hooks/useAuth", () => ({
 
 vi.mock("@/lib/api", () => ({
   apiFetch: vi.fn(async (path: string) => {
+    if (path.startsWith("/admin/ai-metrics")) {
+      return {
+        totalCalls: 5,
+        byProvider: [
+          {
+            providerId: "local-rule",
+            calls: 5,
+            errors: 0,
+            cached: 0,
+            avgLatencyMs: 2,
+            totalTokens: 0,
+          },
+        ],
+        byErrorClass: [],
+      };
+    }
     if (path.startsWith("/admin/ai-providers")) {
       return {
         killSwitchActive: false,

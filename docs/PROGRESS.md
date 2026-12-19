@@ -90,3 +90,9 @@
 - **Files:** `server/src/services/ai/adapters/{openai,anthropic}.adapter.ts`, `server/src/services/ai/adapters/index.ts`, `server/src/services/ai/router.ts`, `server/src/controllers/adminAi.controller.ts`, `server/tests/ai-paid-adapters.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None (zero paid keys in repo or `.env.example`).
 - **Manual test steps:** Run `npm.cmd test --workspace=server` to confirm paid adapters stay disabled by default and `AiRouter` falls back to `local-rule` with zero keys.
+
+## 2026-12-19 — Task 2.9: AI Call Observability (30-Day TTL) & Admin Usage/Error Charts
+- **What changed:** Created privacy-safe 30-day TTL `AiCallLog` model (`server/src/models/AiCallLog.ts`) and `observability.ts` error classifier (`rate_limit`, `auth`, `timeout`, `upstream_5xx`, `validation`, `unknown`) — strictly zero prompt content, CV text, or API keys logged. Wired observability into `AiRouter`, added `GET /api/admin/ai-metrics` aggregation endpoint, added usage/cache/error/latency bars to `AiProvidersPanel`, and added `server/tests/ai-observability.test.ts`. **Stage 2: AI Layer (free first) is now 100% complete.**
+- **Files:** `server/src/models/AiCallLog.ts`, `server/src/services/ai/{observability,router}.ts`, `server/src/controllers/adminAi.controller.ts`, `server/src/routes/admin.routes.ts`, `server/src/scripts/initDb.ts`, `client/src/components/admin/AiProvidersPanel.tsx`, `client/src/app/admin/page.test.tsx`, `server/tests/ai-observability.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Sign in as admin, visit `/admin`, and inspect the **AI Call Observability** section for per-provider call volume, cache hits, average latency, and error-class badges.

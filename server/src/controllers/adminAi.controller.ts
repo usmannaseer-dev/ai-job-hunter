@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { AiCallLog } from "../models/AiCallLog.js";
 import { AiProviderConfig } from "../models/AiProviderConfig.js";
 import { listAllAdapters } from "../services/ai/adapters/index.js";
 import { aiRouter } from "../services/ai/router.js";
@@ -170,4 +171,55 @@ export const toggleAdminKillSwitch = asyncHandler(async (req: Request, res: Resp
   });
 
   res.json({ killSwitchActive: aiRouter.isKillSwitchActive() });
+});
+
+export const getAdminAiMetrics = asyncHandler(async (_req: Request, res: Response) => {
+  const [byProvider, byErrorClass, totalCalls] = await Promise.all([
+    AiCallLog.aggregate<{
+      _id: string;
+      calls: number;
+      errors: number;
+      cached: number;
+      avgLatencyMs: number;
+      totalTokens: number;
+    }>([
+      {
+        $group: {
+          _id: "$providerId",
+          calls: { $sum: 1 },
+          errors: { $sum: { $cond: [{ $eq: ["$status", "error"] }, 1, 0] } },
+          cached: { $sum: { $cond: [{ $eq: ["$status", "cached"] }, 1, 0] } },
+          avgLatencyMs: { $avg: "$latencyMs" },
+          totalTokens: {
+            $sum: {
+              $add: [{ $ifNull: ["$inputTokens", 0] }, { $ifNull: ["$outputTokens", 0] }],
+            },
+          },
+        },
+      },
+      { $sort: { calls: -1 } },
+    ]),
+    AiCallLog.aggregate<{ _id: string; count: number }>([
+      { $match: { status: "error", errorClass: { $exists: true } } },
+      { $group: { _id: "$errorClass", count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]),
+    AiCallLog.countDocuments({}),
+  ]);
+
+  res.json({
+    totalCalls,
+    byProvider: byProvider.map((p) => ({
+      providerId: p._id,
+      calls: p.calls,
+      errors: p.errors,
+      cached: p.cached,
+      avgLatencyMs: Math.round(p.avgLatencyMs ?? 0),
+      totalTokens: p.totalTokens,
+    })),
+    byErrorClass: byErrorClass.map((e) => ({
+      errorClass: e._id,
+      count: e.count,
+    })),
+  });
 });

@@ -7,6 +7,7 @@ import { decryptSecretKey } from "../../utils/keyCrypto.js";
 import { decryptApiKey } from "../aiQuota.service.js";
 import { allAdapters } from "./adapters/index.js";
 import { CircuitBreakerRegistry, withExponentialBackoff } from "./circuitBreaker.js";
+import { classifyAiError, recordAiCallLog } from "./observability.js";
 import { fitToTokenBudget, selectModelTier } from "./tokenBudget.js";
 import type {
   AiEmbedResponse,
@@ -272,6 +273,14 @@ export class AiRouter {
     if (cacheKey) {
       const cached = await this.readCache(cacheKey);
       if (cached) {
+        void recordAiCallLog({
+          userId: options?.user ? String(options.user._id) : undefined,
+          providerId: cached.providerId,
+          modelId: cached.model,
+          task: req.task,
+          status: "cached",
+          latencyMs: 0,
+        });
         return {
           text: cached.responseText,
           providerId: cached.providerId,
@@ -306,6 +315,16 @@ export class AiRouter {
           { maxRetries: candidate.adapter.id === "local-rule" ? 0 : 1, baseDelayMs: options?.retryBaseDelayMs ?? 150 }
         );
         this.breaker.recordSuccess(candidate.adapter.id);
+        void recordAiCallLog({
+          userId: options?.user ? String(options.user._id) : undefined,
+          providerId: res.providerId,
+          modelId: res.model,
+          task: req.task,
+          status: "ok",
+          latencyMs: res.latencyMs,
+          inputTokens: res.inputTokens,
+          outputTokens: res.outputTokens,
+        });
         if (candidate.usesHostKey) {
           await this.recordHostQuotaUse(options?.user);
         }
@@ -315,6 +334,15 @@ export class AiRouter {
         return res;
       } catch (err) {
         lastErr = err;
+        void recordAiCallLog({
+          userId: options?.user ? String(options.user._id) : undefined,
+          providerId: candidate.adapter.id,
+          modelId: candidate.config?.model ?? candidate.adapter.defaultStrongModel,
+          task: req.task,
+          status: "error",
+          latencyMs: 0,
+          errorClass: classifyAiError(err),
+        });
         if (candidate.adapter.id !== "local-rule") {
           this.breaker.recordFailure(candidate.adapter.id, err);
         }
@@ -337,6 +365,14 @@ export class AiRouter {
       if (cached) {
         try {
           const data = req.schema.parse(JSON.parse(cached.responseText));
+          void recordAiCallLog({
+            userId: options?.user ? String(options.user._id) : undefined,
+            providerId: cached.providerId,
+            modelId: cached.model,
+            task: req.task,
+            status: "cached",
+            latencyMs: 0,
+          });
           return {
             data,
             rawText: cached.responseText,
@@ -379,6 +415,16 @@ export class AiRouter {
           { maxRetries: candidate.adapter.id === "local-rule" ? 0 : 1, baseDelayMs: options?.retryBaseDelayMs ?? 150 }
         );
         this.breaker.recordSuccess(candidate.adapter.id);
+        void recordAiCallLog({
+          userId: options?.user ? String(options.user._id) : undefined,
+          providerId: res.providerId,
+          modelId: res.model,
+          task: req.task,
+          status: "ok",
+          latencyMs: res.latencyMs,
+          inputTokens: res.inputTokens,
+          outputTokens: res.outputTokens,
+        });
         if (candidate.usesHostKey) {
           await this.recordHostQuotaUse(options?.user);
         }
@@ -388,6 +434,15 @@ export class AiRouter {
         return res;
       } catch (err) {
         lastErr = err;
+        void recordAiCallLog({
+          userId: options?.user ? String(options.user._id) : undefined,
+          providerId: candidate.adapter.id,
+          modelId: candidate.config?.model ?? candidate.adapter.defaultFastModel,
+          task: req.task,
+          status: "error",
+          latencyMs: 0,
+          errorClass: classifyAiError(err),
+        });
         if (candidate.adapter.id !== "local-rule") {
           this.breaker.recordFailure(candidate.adapter.id, err);
         }

@@ -14,7 +14,17 @@ const importUrlSchema = z.object({
 const listJobsQuerySchema = z.object({
   q: z.string().trim().max(100).optional(),
   source: z
-    .enum(["remotive", "remoteok", "weworkremotely", "arbeitnow", "imported", ""])
+    .enum([
+      "remotive",
+      "remoteok",
+      "weworkremotely",
+      "arbeitnow",
+      "jobicy",
+      "himalayas",
+      "themuse",
+      "imported",
+      "",
+    ])
     .optional(),
   tag: z.string().trim().max(50).optional(),
   remoteRegion: z.enum(["Worldwide", "US", "EMEA", "APAC", ""]).optional(),

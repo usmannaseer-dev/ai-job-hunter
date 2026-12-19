@@ -25,7 +25,15 @@ export interface UserProfile {
   createdAt: string;
 }
 
-export type JobSource = "remotive" | "remoteok" | "weworkremotely" | "arbeitnow" | "imported";
+export type JobSource =
+  | "remotive"
+  | "remoteok"
+  | "weworkremotely"
+  | "arbeitnow"
+  | "jobicy"
+  | "himalayas"
+  | "themuse"
+  | "imported";
 export type RemoteRegion = "Worldwide" | "US" | "EMEA" | "APAC";
 
 export interface JobDTO {

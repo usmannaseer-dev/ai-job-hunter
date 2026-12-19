@@ -102,3 +102,9 @@
 - **Files:** `server/src/services/sources/{types,registry,remotive,remoteok,weworkremotely,arbeitnow}.ts`, `server/src/services/scan.service.ts`, `server/src/controllers/scan.controller.ts`, `server/src/routes/scan.routes.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Call `GET /api/scan/sources` and verify attribution URLs and live health status per source.
+
+## 2026-12-19 — Task 3.2: Add Free Job Sources (Jobicy, Himalayas, The Muse)
+- **What changed:** Added 3 new free public job source adapters (`jobicy.ts`, `himalayas.ts`, `themuse.ts`) with explicit attribution URLs, 10s timeouts, and health-registry tracking. Extended `Job.source` enum and `jobs.routes.ts` validation to include `jobicy`, `himalayas`, and `themuse` (7 total live sources). Added 2 integration tests in `server/tests/job-sources.test.ts`.
+- **Files:** `server/src/services/sources/{jobicy,himalayas,themuse}.ts`, `server/src/models/Job.ts`, `server/src/routes/jobs.routes.ts`, `server/src/services/scan.service.ts`, `client/src/types/index.ts`, `server/tests/job-sources.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Verify each external source's current terms/rate limits on its official docs (`jobicy.com`, `himalayas.app`, `themuse.com/developers/api/v2`), then call `GET /api/scan/sources` to view all 7 sources and their health.

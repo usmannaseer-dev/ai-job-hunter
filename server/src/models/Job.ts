@@ -1,6 +1,14 @@
 import mongoose, { Schema, type Document } from "mongoose";
 
-export type JobSource = "remotive" | "remoteok" | "weworkremotely" | "arbeitnow" | "imported";
+export type JobSource =
+  | "remotive"
+  | "remoteok"
+  | "weworkremotely"
+  | "arbeitnow"
+  | "jobicy"
+  | "himalayas"
+  | "themuse"
+  | "imported";
 export type RemoteRegion = "Worldwide" | "US" | "EMEA" | "APAC";
 
 export interface IJob extends Document {
@@ -29,7 +37,16 @@ const jobSchema = new Schema<IJob>(
   {
     source: {
       type: String,
-      enum: ["remotive", "remoteok", "weworkremotely", "arbeitnow", "imported"],
+      enum: [
+        "remotive",
+        "remoteok",
+        "weworkremotely",
+        "arbeitnow",
+        "jobicy",
+        "himalayas",
+        "themuse",
+        "imported",
+      ],
       required: true,
       index: true,
     },

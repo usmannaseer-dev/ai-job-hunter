@@ -3,6 +3,8 @@ import { logger } from "../config/logger.js";
 import { Job } from "../models/Job.js";
 import { ScanRun, type IScanRun, type ScanTrigger } from "../models/ScanRun.js";
 import { arbeitnowAdapter } from "./sources/arbeitnow.js";
+import { himalayasAdapter } from "./sources/himalayas.js";
+import { jobicyAdapter } from "./sources/jobicy.js";
 import {
   listSourceHealth,
   recordSourceFailure,
@@ -10,6 +12,7 @@ import {
 } from "./sources/registry.js";
 import { remoteOkAdapter } from "./sources/remoteok.js";
 import { remotiveAdapter } from "./sources/remotive.js";
+import { theMuseAdapter } from "./sources/themuse.js";
 import {
   extractRemoteRegion,
   type JobSourceAdapter,
@@ -22,6 +25,9 @@ const DEFAULT_ADAPTERS: JobSourceAdapter[] = [
   remoteOkAdapter,
   weWorkRemotelyAdapter,
   arbeitnowAdapter,
+  jobicyAdapter,
+  himalayasAdapter,
+  theMuseAdapter,
 ];
 
 let activeAdapters: JobSourceAdapter[] = DEFAULT_ADAPTERS;

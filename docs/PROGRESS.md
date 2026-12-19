@@ -36,3 +36,9 @@
 - **Files:** `server/src/models/AuditLog.ts`, `server/src/services/auth.service.ts`, `server/src/controllers/auth.controller.ts`, `server/src/routes/auth.routes.ts`, `client/src/app/dashboard/settings/page.tsx`, `server/tests/account-delete.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Register a temporary test account, save a job in `/dashboard/tracker`, open `/dashboard/settings`, type `DELETE` + your password in the Danger Zone card, confirm deletion redirects to `/` and removes all records for that account.
+
+## 2026-12-19 — Task 1.7: Next.js Middleware Route Protection & Security Headers
+- **What changed:** Added `client/src/middleware.ts` gating `/dashboard/*` and `/admin/*` (redirecting unauthenticated visitors to `/login?next=...`), applying `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, and `X-Robots-Tag: noindex, nofollow` on private routes. Disabled `poweredByHeader` and added fallback `headers()` in `client/next.config.ts`. Added 3 unit tests in `client/src/middleware.test.ts`. **Stage 1: Security and Accounts is now 100% complete.**
+- **Files:** `client/src/middleware.ts`, `client/src/middleware.test.ts`, `client/next.config.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** None.
+- **Manual test steps:** Open `/dashboard` in an incognito window and verify redirect to `/login?next=%2Fdashboard`; inspect response headers in DevTools Network tab to verify `Content-Security-Policy`, `X-Frame-Options: DENY`, and `X-Robots-Tag: noindex, nofollow`.

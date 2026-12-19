@@ -48,3 +48,9 @@
 - **Files:** `docs/RESEARCH.md` (created), `docs/ROADMAP.md` (ticked 2.1), `docs/PROGRESS.md` (updated).
 - **New env vars:** None.
 - **Manual test steps:** Review `docs/RESEARCH.md` to confirm feature priorities before Stage 2 implementation.
+
+## 2026-12-19 — Task 2.2: AI Provider Interface & Free Adapters
+- **What changed:** Created the unified `AiProviderAdapter` interface (`generateText`, `generateJSON` with one Zod repair retry, `stream`, `embed`, `capabilities`) and implemented all 6 free-tier adapters: `GeminiAdapter`, `GroqAdapter`, `OpenRouterFreeAdapter` (enforcing `:free` models only), `CloudflareWorkersAiAdapter`, `HuggingFaceAdapter`, and always-available zero-key `RuleBasedLocalAdapter` (match scoring, ATS bullets, interview prep, streaming, and 128-dim hashed embeddings). Added placeholder env vars to `server/.env.example` and 4 unit tests in `server/tests/ai-adapters.test.ts`.
+- **Files:** `server/src/services/ai/{types,openaiCompatible}.ts`, `server/src/services/ai/adapters/{gemini,groq,openrouter,cloudflare,huggingface,ruleBased,index}.adapter.ts` / `index.ts`, `server/src/config/env.ts`, `server/.env.example`, `server/tests/ai-adapters.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** `GROQ_API_KEY`, `OPENROUTER_API_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`, `HF_API_TOKEN`, `AI_KEY_ENCRYPTION_SECRET` (all optional placeholders in `server/.env.example`).
+- **Manual test steps:** Run `npm.cmd test --workspace=server` to verify all free adapters and zero-key `RuleBasedLocalAdapter`. Verify each external provider's current free-tier limits on its official docs before enabling keys.

@@ -30,6 +30,34 @@ vi.mock("@/hooks/useAuth", () => ({
 
 vi.mock("@/lib/api", () => ({
   apiFetch: vi.fn(async (path: string) => {
+    if (path.startsWith("/admin/ai-providers")) {
+      return {
+        killSwitchActive: false,
+        providers: [
+          {
+            providerId: "local-rule",
+            name: "Local Rule-Based NLP (Zero Keys / Free Forever)",
+            docsUrl: "https://github.com/usmannaseer-dev/ai-job-hunter",
+            costTier: "free",
+            supportsEmbeddings: true,
+            defaultFastModel: "rule-based-v1",
+            defaultStrongModel: "rule-based-v1",
+            enabled: true,
+            priority: 60,
+            modelOverride: "",
+            accountId: "",
+            hasStoredKey: false,
+            keyMask: null,
+            envConfigured: true,
+            circuitState: "closed",
+            failures: 0,
+            lastTestedAt: null,
+            lastTestStatus: null,
+            lastTestMessage: null,
+          },
+        ],
+      };
+    }
     if (path.startsWith("/admin/overview")) {
       return {
         stats: {

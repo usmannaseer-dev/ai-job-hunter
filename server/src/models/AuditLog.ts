@@ -15,6 +15,9 @@ export type AuditAction =
   | "profile.byok.updated"
   | "profile.byok.cleared"
   | "admin.role.updated"
+  | "admin.ai_provider.updated"
+  | "admin.ai_provider.tested"
+  | "admin.ai_killswitch.updated"
   | "security.csrf.rejected"
   | "security.rbac.denied";
 

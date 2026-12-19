@@ -13,7 +13,7 @@
 - [x] 2.1 Competitor research summary -> docs/RESEARCH.md (feature matrix + prioritized roadmap)
 - [x] 2.2 Provider interface + adapters (Gemini, Groq, OpenRouter free models, Cloudflare Workers AI, Hugging Face) + rule-based fallback
 - [x] 2.3 Router: fallback chain, backoff, circuit breaker, response cache (TTL), quotas, kill switch
-- [ ] 2.4 Admin "AI Providers" page: add/rotate/delete encrypted keys (masked), test connection, priority, usage stats
+- [x] 2.4 Admin "AI Providers" page: add/rotate/delete encrypted keys (masked), test connection, priority, usage stats
 - [ ] 2.5 User settings: personal keys, delete keys, consent for sending CV to external AI
 - [ ] 2.6 Versioned prompt library with Zod JSON schemas and injection defenses
 - [ ] 2.7 Task-based model routing (cheap for classify/extract, strong for writing), token budgeting, SSE streaming helper

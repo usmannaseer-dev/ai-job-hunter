@@ -4,6 +4,7 @@ import { ArrowLeft, Shield, ShieldAlert, Users } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { AiProvidersPanel } from "@/components/admin/AiProvidersPanel";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -193,6 +194,8 @@ export default function AdminPage() {
             </Card>
           </div>
         )}
+
+        <AiProvidersPanel />
 
         <Card className="bg-white">
           <CardHeader>

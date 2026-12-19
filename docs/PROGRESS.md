@@ -60,3 +60,9 @@
 - **Files:** `server/src/models/AiResponseCache.ts`, `server/src/services/ai/{circuitBreaker,router}.ts`, `server/src/scripts/initDb.ts`, `server/tests/ai-router.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Run `npm.cmd test --workspace=server` to verify failover, circuit breaker opening, TTL cache hits, and kill-switch routing to `local-rule`.
+
+## 2026-12-19 — Task 2.4: Admin "AI Providers" Management Page & Encrypted Key Store
+- **What changed:** Added dedicated AES-256-GCM key encryption/masking (`server/src/utils/keyCrypto.ts`, using `AI_KEY_ENCRYPTION_SECRET` with legacy fallback) and `AiProviderConfig` model. Built admin API endpoints (`GET /api/admin/ai-providers`, `PUT /api/admin/ai-providers/:providerId`, `POST /api/admin/ai-providers/:providerId/test`, `POST /api/admin/ai-providers/kill-switch`) with full audit logging and masked key display only. Built `AiProvidersPanel` inside `/admin` with Global Kill Switch, priority controls, add/rotate/delete key UI, test connection button, and official free-key links. Added integration test in `server/tests/admin-ai-providers.test.ts`.
+- **Files:** `server/src/utils/keyCrypto.ts`, `server/src/models/{AiProviderConfig,AuditLog}.ts`, `server/src/controllers/adminAi.controller.ts`, `server/src/routes/admin.routes.ts`, `server/src/scripts/initDb.ts`, `client/src/components/admin/AiProvidersPanel.tsx`, `client/src/app/admin/{page,page.test}.tsx`, `server/tests/admin-ai-providers.test.ts`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
+- **New env vars:** Uses `AI_KEY_ENCRYPTION_SECRET` (added in Task 2.2).
+- **Manual test steps:** Sign in as admin, visit `/admin`, verify the AI Providers panel lists all free providers with "Get a free key" links, test the `local-rule` connection, and toggle the Global Kill Switch.

@@ -1,4 +1,5 @@
 import { CheckCircle2 } from "lucide-react";
+import { SUPPORTED_BOARD_COUNT } from "@/lib/jobBoards";
 import { DemoHeroActions } from "@/components/landing/DemoHeroActions";
 import { FaqSection } from "@/components/landing/FaqSection";
 import { GsapAnimator } from "@/components/landing/GsapAnimator";
@@ -52,7 +53,9 @@ export default function LandingPage() {
             <div className="mx-auto grid max-w-6xl items-center gap-12 px-6 py-16 lg:grid-cols-12 lg:py-24">
               <div className="space-y-6 lg:col-span-6">
                 <div data-gsap="hero">
-                  <Badge>Open-Source · Free-Tier Native · Built for Senior Engineers</Badge>
+                  <Badge>
+                    {SUPPORTED_BOARD_COUNT} Remote Job Boards · Honest CV Tailoring · Open Source
+                  </Badge>
                 </div>
 
                 <h1
@@ -66,9 +69,9 @@ export default function LandingPage() {
                   data-gsap="hero"
                   className="text-base leading-relaxed text-slate-600 sm:text-lg"
                 >
-                  Stop losing an hour every morning to duplicate remote job listings. Discover,
-                  score, and track Senior Software Engineer roles across React, Next.js, Node.js,
-                  TypeScript, MERN, Shopify, and Cloud/AI — all in one quiet workspace.
+                  Find high-signal remote engineering roles faster, see honest match gaps against
+                  your real resume, and walk into every interview prepared — without fabricated
+                  bullets or duplicate listings.
                 </p>
 
                 <div data-gsap="hero" className="flex flex-col items-start">
@@ -81,15 +84,15 @@ export default function LandingPage() {
                 >
                   <span className="inline-flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                    No credit card required
+                    No fabricated resume bullets
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                    Bring your own free Gemini key
+                    Works with zero paid AI keys
                   </span>
                   <span className="inline-flex items-center gap-1.5">
                     <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                    Daily 06:00 PKT board sync
+                    Refreshed daily across {SUPPORTED_BOARD_COUNT} boards
                   </span>
                 </div>
               </div>

@@ -53,18 +53,18 @@ export function SiteFooter() {
               </Link>
             </li>
             <li>
+              <Link href="/open-source" className="hover:text-indigo-600">
+                Open Source
+              </Link>
+            </li>
+            <li>
+              <Link href="/changelog" className="hover:text-indigo-600">
+                Changelog
+              </Link>
+            </li>
+            <li>
               <Link href="/ai-transparency" className="hover:text-indigo-600">
                 AI Transparency
-              </Link>
-            </li>
-            <li>
-              <Link href="/remote-jobs/react" className="hover:text-indigo-600">
-                Remote React Jobs
-              </Link>
-            </li>
-            <li>
-              <Link href="/remote-jobs/nextjs" className="hover:text-indigo-600">
-                Remote Next.js Jobs
               </Link>
             </li>
             <li>
@@ -88,8 +88,18 @@ export function SiteFooter() {
 
       <div className="border-t border-slate-200/80 bg-slate-50/70">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-6 py-5 text-xs text-slate-500">
-          <p>© {new Date().getFullYear()} AI Job Hunter. Open-source &amp; free-tier first.</p>
-          <p>Next.js 15 · Express MVC · MongoDB Atlas M0 · Google Gemini BYOK</p>
+          <p>© {new Date().getFullYear()} AI Job Hunter. Open source under the MIT License.</p>
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/privacy" className="hover:text-indigo-600">
+              Privacy
+            </Link>
+            <Link href="/terms" className="hover:text-indigo-600">
+              Terms
+            </Link>
+            <Link href="/cookies" className="hover:text-indigo-600">
+              Cookies
+            </Link>
+          </div>
         </div>
       </div>
     </footer>

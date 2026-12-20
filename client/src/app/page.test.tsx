@@ -27,7 +27,7 @@ describe("LandingPage", () => {
     ).toBeInTheDocument();
 
     await waitFor(() => {
-      expect(screen.getByText(/API Online/i)).toBeInTheDocument();
+      expect(screen.getByText(/Live demo ready/i)).toBeInTheDocument();
     });
   });
 });

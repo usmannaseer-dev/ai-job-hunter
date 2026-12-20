@@ -2,6 +2,7 @@
 
 :root,
 [data-theme="ivory-indigo"] {
+  color-scheme: light;
   --bg-page: #fafaf9;
   --bg-surface: #ffffff;
   --bg-muted: #f5f5f4;
@@ -9,8 +10,17 @@
   --text-muted: #475569;
   --border-subtle: #e2e8f0;
   --accent: #4f46e5;
+  --accent-hover: #4338ca;
   --accent-soft: #eef2ff;
   --accent-ink: #3730a3;
+  --accent-border: #c7d2fe;
+
+  /* Short aliases for components */
+  --bg: var(--bg-page);
+  --surface: var(--bg-surface);
+  --fg: var(--text-primary);
+  --muted: var(--text-muted);
+  --border: var(--border-subtle);
 }
 
 [data-theme="cocoa-cream"] {
@@ -21,8 +31,10 @@
   --text-muted: #6b5446;
   --border-subtle: #e7d8c9;
   --accent: #7c4a2d;
+  --accent-hover: #633920;
   --accent-soft: #f5e8dc;
   --accent-ink: #5c341d;
+  --accent-border: #dfc6b0;
 }
 
 [data-theme="crimson-blush"] {
@@ -33,8 +45,10 @@
   --text-muted: #6b434d;
   --border-subtle: #f2cfd6;
   --accent: #be123c;
+  --accent-hover: #9f1239;
   --accent-soft: #ffe4e6;
   --accent-ink: #9f1239;
+  --accent-border: #fecdd3;
 }
 
 [data-theme="royal-lilac"] {
@@ -45,8 +59,10 @@
   --text-muted: #584b75;
   --border-subtle: #e2d6f7;
   --accent: #7c3aed;
+  --accent-hover: #6d28d9;
   --accent-soft: #ede9fe;
   --accent-ink: #5b21b6;
+  --accent-border: #ddd6fe;
 }
 
 [data-theme="emerald-mint"] {
@@ -57,8 +73,10 @@
   --text-muted: #3f6356;
   --border-subtle: #cde7dc;
   --accent: #059669;
+  --accent-hover: #047857;
   --accent-soft: #d1fae5;
   --accent-ink: #065f46;
+  --accent-border: #a7f3d0;
 }
 
 [data-theme="ocean-sky"] {
@@ -69,8 +87,10 @@
   --text-muted: #426175;
   --border-subtle: #cbe4ee;
   --accent: #0284c7;
+  --accent-hover: #0369a1;
   --accent-soft: #e0f2fe;
   --accent-ink: #075985;
+  --accent-border: #bae6fd;
 }
 
 [data-theme="sunset-peach"] {
@@ -81,8 +101,10 @@
   --text-muted: #6d4f40;
   --border-subtle: #f5d8c6;
   --accent: #ea580c;
+  --accent-hover: #c2410c;
   --accent-soft: #ffedd5;
   --accent-ink: #9a3412;
+  --accent-border: #fed7aa;
 }
 
 [data-theme="rosegold-champagne"] {
@@ -93,25 +115,31 @@
   --text-muted: #6b5458;
   --border-subtle: #ead7cf;
   --accent: #b76e79;
+  --accent-hover: #9a5661;
   --accent-soft: #f9e8eb;
   --accent-ink: #884752;
+  --accent-border: #ebd0d5;
 }
 
-/* Soft muted dusk night palette (never pure black) */
+/* Soft muted dusk night palette (never pure black, WCAG AA contrast) */
 [data-mode="dusk"] {
-  --bg-page: #252a36;
-  --bg-surface: #2e3444;
-  --bg-muted: #373f52;
-  --text-primary: #eef2f7;
-  --text-muted: #b6c0d2;
-  --border-subtle: #434c63;
-  --accent-soft: #3a4258;
-  --accent-ink: #e2e8f0;
+  color-scheme: dark;
+  --bg-page: #1f2430;
+  --bg-surface: #272d3d;
+  --bg-muted: #30374a;
+  --text-primary: #f1f5f9;
+  --text-muted: #cbd5e1;
+  --border-subtle: #3d465c;
+  --accent-soft: color-mix(in srgb, var(--accent) 22%, #272d3d);
+  --accent-ink: #f8fafc;
+  --accent-border: color-mix(in srgb, var(--accent) 45%, #3d465c);
 }
 
 @layer base {
   html {
     scroll-behavior: smooth;
+    background-color: var(--bg-page);
+    color: var(--text-primary);
   }
 
   body {
@@ -123,6 +151,42 @@
   }
 }
 
+/*
+ * Global Theme Accent Mapping:
+ * Ensures existing indigo accent utilities dynamically follow the active theme's --accent palette.
+ */
+[data-theme] .bg-indigo-600 {
+  background-color: var(--accent) !important;
+}
+[data-theme] .hover\:bg-indigo-700:hover,
+[data-theme] .hover\:bg-indigo-500:hover {
+  background-color: var(--accent-hover) !important;
+}
+[data-theme] .bg-indigo-50,
+[data-theme] .bg-indigo-50\/40,
+[data-theme] .bg-indigo-100 {
+  background-color: var(--accent-soft) !important;
+}
+[data-theme] .text-indigo-600,
+[data-theme] .text-indigo-700,
+[data-theme] .hover\:text-indigo-600:hover,
+[data-theme] .hover\:text-indigo-700:hover {
+  color: var(--accent-ink) !important;
+}
+[data-theme] .border-indigo-200,
+[data-theme] .border-indigo-200\/80,
+[data-theme] .border-indigo-300,
+[data-theme] .hover\:border-indigo-300:hover {
+  border-color: var(--accent-border) !important;
+}
+[data-theme] .ring-indigo-200\/80 {
+  --tw-ring-color: var(--accent-border) !important;
+}
+
+/*
+ * Global Soft Dusk Mode Contrast Mapping:
+ * Prevents light-only surfaces and dark-slate text from breaking readability in dusk mode.
+ */
 [data-mode="dusk"] header,
 [data-mode="dusk"] aside,
 [data-mode="dusk"] footer {
@@ -131,17 +195,61 @@
   color: var(--text-primary) !important;
 }
 
+[data-mode="dusk"] .bg-white,
+[data-mode="dusk"] .bg-white\/95,
+[data-mode="dusk"] .bg-white\/85,
+[data-mode="dusk"] .bg-white\/80 {
+  background-color: var(--bg-surface) !important;
+}
+
+[data-mode="dusk"] .bg-slate-50,
+[data-mode="dusk"] .bg-slate-50\/80,
+[data-mode="dusk"] .bg-slate-50\/70,
+[data-mode="dusk"] .bg-slate-100,
+[data-mode="dusk"] .bg-\[\#fafaf9\] {
+  background-color: var(--bg-muted) !important;
+}
+
+[data-mode="dusk"] .text-slate-950,
+[data-mode="dusk"] .text-slate-900,
+[data-mode="dusk"] .text-slate-800 {
+  color: var(--text-primary) !important;
+}
+
+[data-mode="dusk"] .text-slate-700,
+[data-mode="dusk"] .text-slate-600,
+[data-mode="dusk"] .text-slate-500 {
+  color: var(--text-muted) !important;
+}
+
+[data-mode="dusk"] .border-slate-200,
+[data-mode="dusk"] .border-slate-200\/90,
+[data-mode="dusk"] .border-slate-200\/80,
+[data-mode="dusk"] .border-slate-300,
+[data-mode="dusk"] .border-slate-100 {
+  border-color: var(--border-subtle) !important;
+}
+
+[data-mode="dusk"] .from-indigo-50 {
+  --tw-gradient-from: var(--accent-soft) !important;
+}
+[data-mode="dusk"] .via-white {
+  --tw-gradient-via: var(--bg-surface) !important;
+}
+[data-mode="dusk"] .to-emerald-50\/50 {
+  --tw-gradient-to: var(--bg-muted) !important;
+}
+
 .bg-editorial-grid {
   background-image: radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1px);
   background-size: 24px 24px;
 }
 
 [data-mode="dusk"] .bg-editorial-grid {
-  background-image: radial-gradient(rgba(226, 232, 240, 0.12) 1px, transparent 1px);
+  background-image: radial-gradient(rgba(226, 232, 240, 0.1) 1px, transparent 1px);
 }
 
-
-/* Accessible keyboard focus indicator across all 8 light-first themes + soft dusk mode */
+/* Accessible keyboard focus indicator across all themes + soft dusk mode */
 :focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;

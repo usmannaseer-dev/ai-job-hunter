@@ -51,35 +51,43 @@ export function ThemeSwitcher() {
   };
 
   return (
-    <div className="relative flex items-center gap-1.5">
+    <div
+      aria-label="Theme and color mode controls"
+      className="fixed right-4 top-1/2 z-40 -translate-y-1/2 flex flex-col items-center gap-2 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/95 p-1.5 shadow-lg backdrop-blur-md"
+    >
       <button
         type="button"
         aria-label="Choose color theme"
         aria-expanded={open}
+        title="Choose color theme"
         onClick={() => setOpen((v) => !v)}
-        className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700 shadow-xs transition-colors hover:bg-slate-50"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--accent)] shadow-xs transition-transform hover:scale-105 cursor-pointer"
       >
-        <Palette className="h-3.5 w-3.5 text-indigo-600" />
-        <span className="hidden sm:inline">Theme</span>
+        <Palette className="h-4 w-4" />
       </button>
 
       <button
         type="button"
         aria-label={mode === "day" ? "Switch to soft dusk night mode" : "Switch to light day mode"}
+        title={mode === "day" ? "Switch to soft dusk night mode" : "Switch to light day mode"}
         onClick={toggleMode}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-xs transition-colors hover:bg-slate-50"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-page)] text-[var(--text-primary)] shadow-xs transition-transform hover:scale-105 cursor-pointer"
       >
-        {mode === "day" ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5 text-amber-500" />}
+        {mode === "day" ? (
+          <Moon className="h-4 w-4" />
+        ) : (
+          <Sun className="h-4 w-4 text-amber-400" />
+        )}
       </button>
 
       {open && (
         <div
           role="menu"
           aria-label="Light-first theme presets"
-          className="absolute right-0 top-11 z-50 w-60 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl"
+          className="absolute right-14 top-0 z-50 w-60 rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-2 shadow-2xl"
         >
-          <p className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-            8 Light-First Themes
+          <p className="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">
+            Color Themes
           </p>
           <div className="space-y-0.5">
             {THEME_PRESETS.map((preset) => {
@@ -91,20 +99,20 @@ export function ThemeSwitcher() {
                   role="menuitemradio"
                   aria-checked={active}
                   onClick={() => applyTheme(preset.id)}
-                  className={`flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs transition-colors ${
+                  className={`flex w-full items-center justify-between rounded-xl px-2.5 py-1.5 text-left text-xs transition-colors cursor-pointer ${
                     active
-                      ? "bg-indigo-50 font-semibold text-indigo-700"
-                      : "text-slate-700 hover:bg-slate-50"
+                      ? "bg-[var(--accent-soft)] font-semibold text-[var(--accent-ink)]"
+                      : "text-[var(--text-primary)] hover:bg-[var(--bg-muted)]"
                   }`}
                 >
                   <span>{preset.name}</span>
                   <span className="flex items-center gap-1">
                     <span
-                      className="h-3.5 w-3.5 rounded-full border border-slate-300"
+                      className="h-3.5 w-3.5 rounded-full border border-black/15"
                       style={{ backgroundColor: preset.swatchBg }}
                     />
                     <span
-                      className="h-3.5 w-3.5 rounded-full"
+                      className="h-3.5 w-3.5 rounded-full border border-black/15"
                       style={{ backgroundColor: preset.swatchAccent }}
                     />
                   </span>

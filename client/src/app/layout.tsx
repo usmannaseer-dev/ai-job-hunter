@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+import { SUPPORTED_BOARD_COUNT } from "@/lib/jobBoards";
+import { ThemeSwitcher } from "@/components/theme/ThemeSwitcher";
 import { THEME_INIT_SCRIPT } from "@/lib/themes";
 import "./globals.css";
 
@@ -26,12 +28,10 @@ export const metadata: Metadata = {
     default: "AI Job Hunter — Career Intelligence Platform",
     template: "%s | AI Job Hunter",
   },
-  description:
-    "Open-source, 100% free-first Senior Software Engineer job aggregator, grounded RAG resume tailoring, ATS scoring, and Kanban tracker.",
+  description: `Open-source remote job discovery across ${SUPPORTED_BOARD_COUNT} boards, grounded resume tailoring with zero fabricated bullets, ATS gap scoring, and Kanban interview prep.`,
   openGraph: {
     title: "AI Job Hunter — Career Intelligence Platform",
-    description:
-      "Discover, AI-score, and track Senior Software Engineer roles across 7 remote job boards with zero-key fallback and grounded CV citations.",
+    description: `Discover, score, and track remote Senior Software Engineer roles across ${SUPPORTED_BOARD_COUNT} job boards with grounded CV citations.`,
     type: "website",
   },
 };
@@ -46,8 +46,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
-      <body className="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+      <body className="min-h-screen antialiased selection:bg-[var(--accent-soft)] selection:text-[var(--accent-ink)]">
         {children}
+        <ThemeSwitcher />
       </body>
     </html>
   );

@@ -4,6 +4,7 @@ import { Radar } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { PasswordStrengthMeter } from "@/components/auth/PasswordStrengthMeter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -78,9 +79,15 @@ export default function RegisterPage() {
                 type="password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                autoComplete="new-password"
               />
+              <PasswordStrengthMeter password={password} />
             </div>
-            {error && <p className="text-xs text-rose-400">{error}</p>}
+            {error && (
+              <p role="alert" className="text-xs font-medium text-rose-600">
+                {error}
+              </p>
+            )}
             <Button type="submit" className="w-full" disabled={submitting}>
               {submitting ? "Creating account..." : "Create account"}
             </Button>

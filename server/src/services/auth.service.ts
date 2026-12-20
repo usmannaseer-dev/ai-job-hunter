@@ -5,10 +5,12 @@ import { env } from "../config/env.js";
 import { Application } from "../models/Application.js";
 import { ChatMessage } from "../models/ChatMessage.js";
 import { MatchScore } from "../models/MatchScore.js";
+import { PasswordReset } from "../models/PasswordReset.js";
 import { RefreshToken } from "../models/RefreshToken.js";
 import { User, type IUser } from "../models/User.js";
 import { HttpError } from "../utils/HttpError.js";
 import { recordAuditEvent, type AuditContext } from "./audit.service.js";
+import { sendPasswordResetCodeEmail } from "./email.service.js";
 import { deleteAllUserRagVectors } from "./rag/indexer.js";
 
 export const BCRYPT_ROUNDS = env.NODE_ENV === "test" ? 4 : 12;
@@ -290,5 +292,134 @@ export async function deleteUserAccount(
     action: "auth.account.deleted",
     context: auditContext,
     metadata: { deletedUserId: String(userId) },
+  });
+}
+
+export const RESET_CODE_TTL_MS = 15 * 60 * 1000; // 15 minutes
+export const MAX_RESET_CODE_ATTEMPTS = 5;
+
+export function hashResetCode(code: string): string {
+  return crypto.createHash("sha256").update(code.trim()).digest("hex");
+}
+
+/**
+ * Generates a 6-digit password reset code, stores its SHA-256 hash with a 15-minute TTL,
+ * and emails it to the registered address. Never reveals whether the email exists.
+ */
+export async function requestPasswordReset(
+  rawEmail: string,
+  auditContext?: AuditContext
+): Promise<{ emailSent: boolean }> {
+  const email = rawEmail.trim().toLowerCase();
+  const user = await User.findOne({ email });
+  if (!user || user.email === "demo@aijobhunter.dev") {
+    await recordAuditEvent({
+      action: "auth.password_reset.requested_unknown",
+      context: auditContext,
+    });
+    return { emailSent: false };
+  }
+
+  // Invalidate any previous unused reset codes for this user
+  await PasswordReset.updateMany(
+    { userId: user._id, usedAt: { $exists: false } },
+    { $set: { usedAt: new Date() } }
+  );
+
+  const code = String(crypto.randomInt(100000, 1000000));
+  const codeHash = hashResetCode(code);
+
+  await PasswordReset.create({
+    userId: user._id,
+    email: user.email,
+    codeHash,
+    attempts: 0,
+    expiresAt: new Date(Date.now() + RESET_CODE_TTL_MS),
+  });
+
+  const delivery = await sendPasswordResetCodeEmail(user.email, code);
+
+  await recordAuditEvent({
+    userId: String(user._id),
+    action: "auth.password_reset.requested",
+    context: auditContext,
+    metadata: { delivered: delivery.sent, provider: delivery.provider },
+  });
+
+  return { emailSent: delivery.sent };
+}
+
+/**
+ * Verifies the 6-digit reset code, sets the new hardened bcrypt password,
+ * clears login lockout, and revokes all existing sessions across all devices.
+ */
+export async function resetPasswordWithCode(
+  input: { email: string; code: string; newPassword: string },
+  auditContext?: AuditContext
+): Promise<void> {
+  const email = input.email.trim().toLowerCase();
+  const record = await PasswordReset.findOne({
+    email,
+    usedAt: { $exists: false },
+    expiresAt: { $gt: new Date() },
+  }).sort({ createdAt: -1 });
+
+  if (!record) {
+    throw new HttpError(400, "Invalid or expired verification code");
+  }
+
+  if (record.attempts >= MAX_RESET_CODE_ATTEMPTS) {
+    record.usedAt = new Date();
+    await record.save();
+    throw new HttpError(
+      429,
+      "Too many invalid verification attempts. Please request a new reset code."
+    );
+  }
+
+  const submittedHash = hashResetCode(input.code);
+  const bufExpected = Buffer.from(record.codeHash, "utf8");
+  const bufSubmitted = Buffer.from(submittedHash, "utf8");
+  const matches =
+    bufExpected.length === bufSubmitted.length && crypto.timingSafeEqual(bufExpected, bufSubmitted);
+
+  if (!matches) {
+    record.attempts += 1;
+    if (record.attempts >= MAX_RESET_CODE_ATTEMPTS) {
+      record.usedAt = new Date();
+    }
+    await record.save();
+    await recordAuditEvent({
+      userId: String(record.userId),
+      action: "auth.password_reset.invalid_code",
+      context: auditContext,
+      metadata: { attempts: record.attempts },
+    });
+    throw new HttpError(400, "Invalid or expired verification code");
+  }
+
+  const user = await User.findById(record.userId);
+  if (!user) {
+    throw new HttpError(404, "Account not found");
+  }
+
+  user.passwordHash = await bcrypt.hash(input.newPassword, BCRYPT_ROUNDS);
+  user.failedLoginAttempts = 0;
+  user.lockUntil = undefined;
+  user.tokenVersion = (user.tokenVersion ?? 0) + 1;
+  await user.save();
+
+  record.usedAt = new Date();
+  await record.save();
+
+  await RefreshToken.updateMany(
+    { userId: user._id, revokedAt: { $exists: false } },
+    { $set: { revokedAt: new Date() } }
+  );
+
+  await recordAuditEvent({
+    userId: String(user._id),
+    action: "auth.password_reset.completed",
+    context: auditContext,
   });
 }

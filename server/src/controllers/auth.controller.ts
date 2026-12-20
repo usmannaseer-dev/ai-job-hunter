@@ -11,6 +11,8 @@ import {
   loginUser,
   logoutAllDevices,
   registerUser,
+  requestPasswordReset,
+  resetPasswordWithCode,
   revokeRefreshToken,
   rotateRefreshToken,
   signToken,
@@ -137,4 +139,29 @@ export const demoLogin = asyncHandler(async (req: Request, res: Response) => {
     context: auditCtx,
   });
   res.json({ user: toUserView(user) });
+});
+
+export const forgotPassword = asyncHandler(async (req: Request, res: Response) => {
+  await requestPasswordReset(req.body.email as string, extractAuditContext(req));
+  res.json({
+    ok: true,
+    message:
+      "If an account with that email exists, a 6-digit verification code has been sent. It expires in 15 minutes.",
+  });
+});
+
+export const resetPassword = asyncHandler(async (req: Request, res: Response) => {
+  await resetPasswordWithCode(
+    {
+      email: req.body.email as string,
+      code: req.body.code as string,
+      newPassword: req.body.newPassword as string,
+    },
+    extractAuditContext(req)
+  );
+  clearSessionCookies(res);
+  res.json({
+    ok: true,
+    message: "Password updated successfully. You can now sign in with your new password.",
+  });
 });

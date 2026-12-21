@@ -102,6 +102,11 @@ export interface ApplicationDTO {
   notes: string;
   coverLetter?: string;
   interviewPrep?: InterviewPrepBrief | null;
+  recruiterName?: string;
+  recruiterEmail?: string;
+  reminderNote?: string;
+  interviewScheduledAt?: string | null;
+  followUpDraft?: string;
   appliedAt?: string;
   nextFollowUpAt?: string;
   updatedAt: string;
@@ -119,6 +124,9 @@ export interface MarketInsightsDTO {
   totalJobs: number;
   bySource: Array<{ source: string; count: number }>;
   topSkills: Array<{ skill: string; count: number }>;
+  topCompanies?: Array<{ company: string; count: number }>;
+  byRegion?: Array<{ region: string; count: number }>;
+  careerGaps?: Array<{ skill: string; demandCount: number; priority: "high" | "medium" | "low" }>;
   salary: {
     avgMinUsd: number;
     avgMaxUsd: number;

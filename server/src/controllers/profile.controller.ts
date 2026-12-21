@@ -146,3 +146,67 @@ export const deletePersonalAiKey = asyncHandler(async (req: Request, res: Respon
 
   res.json({ user: toUserView(req.user) });
 });
+
+
+function buildCareerDnaPayload(user: NonNullable<Request["user"]>) {
+  const dna = user.careerDna ?? {
+    experience: [],
+    projects: [],
+    achievements: [],
+    education: [],
+    certifications: [],
+    careerGoals: "",
+    preferredRegions: ["Worldwide"],
+    workAuthorization: "",
+  };
+
+  const checks = [
+    { label: "Skills", done: (user.skills?.length ?? 0) >= 3 },
+    { label: "Resume Uploaded", done: Boolean(user.resumeText && user.resumeText.length > 50) },
+    { label: "Verified Experience", done: (dna.experience?.length ?? 0) > 0 },
+    { label: "Key Projects", done: (dna.projects?.length ?? 0) > 0 },
+    { label: "Achievements", done: (dna.achievements?.length ?? 0) > 0 },
+    { label: "Education or Certifications", done: (dna.education?.length ?? 0) + (dna.certifications?.length ?? 0) > 0 },
+    { label: "Career Goals", done: Boolean(dna.careerGoals && dna.careerGoals.trim().length > 10) },
+  ];
+  const doneCount = checks.filter((c) => c.done).length;
+  const completenessScore = Math.round((doneCount / checks.length) * 100);
+  const missingSections = checks.filter((c) => !c.done).map((c) => c.label);
+
+  return {
+    careerDna: {
+      experience: dna.experience ?? [],
+      projects: dna.projects ?? [],
+      achievements: dna.achievements ?? [],
+      education: dna.education ?? [],
+      certifications: dna.certifications ?? [],
+      careerGoals: dna.careerGoals ?? "",
+      preferredRegions: dna.preferredRegions?.length ? dna.preferredRegions : ["Worldwide"],
+      workAuthorization: dna.workAuthorization ?? "",
+    },
+    completenessScore,
+    missingSections,
+  };
+}
+
+export const getCareerDna = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) throw new HttpError(401, "Authentication required");
+  res.json(buildCareerDnaPayload(req.user));
+});
+
+export const updateCareerDna = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) throw new HttpError(401, "Authentication required");
+  const current = buildCareerDnaPayload(req.user).careerDna;
+  req.user.careerDna = {
+    experience: req.body.experience ?? current.experience,
+    projects: req.body.projects ?? current.projects,
+    achievements: req.body.achievements ?? current.achievements,
+    education: req.body.education ?? current.education,
+    certifications: req.body.certifications ?? current.certifications,
+    careerGoals: req.body.careerGoals ?? current.careerGoals,
+    preferredRegions: req.body.preferredRegions ?? current.preferredRegions,
+    workAuthorization: req.body.workAuthorization ?? current.workAuthorization,
+  };
+  await req.user.save();
+  res.json(buildCareerDnaPayload(req.user));
+});

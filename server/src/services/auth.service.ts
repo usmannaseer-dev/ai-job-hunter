@@ -7,6 +7,7 @@ import { ChatMessage } from "../models/ChatMessage.js";
 import { MatchScore } from "../models/MatchScore.js";
 import { PasswordReset } from "../models/PasswordReset.js";
 import { RefreshToken } from "../models/RefreshToken.js";
+import { ResumeVersion } from "../models/ResumeVersion.js";
 import { User, type IUser } from "../models/User.js";
 import { HttpError } from "../utils/HttpError.js";
 import { recordAuditEvent, type AuditContext } from "./audit.service.js";
@@ -284,6 +285,8 @@ export async function deleteUserAccount(
     MatchScore.deleteMany({ userId }),
     ChatMessage.deleteMany({ userId }),
     RefreshToken.deleteMany({ userId }),
+    ResumeVersion.deleteMany({ userId }),
+    PasswordReset.deleteMany({ userId }),
     deleteAllUserRagVectors(String(userId)),
     User.deleteOne({ _id: userId }),
   ]);

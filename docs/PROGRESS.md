@@ -220,3 +220,14 @@
 - **Files:** `client/src/app/ai-transparency/page.tsx`, `client/src/app/ai-transparency/page.test.tsx`, `LICENSE`, `CONTRIBUTING.md`, `SECURITY.md`, `.github/dependabot.yml`, `.github/ISSUE_TEMPLATE/{bug_report,feature_request}.md`, `docs/LAUNCH.md`, `docs/ROADMAP.md`, `docs/PROGRESS.md`.
 - **New env vars:** None.
 - **Manual test steps:** Visit `/ai-transparency` to verify the live provider status badge and free-first architecture breakdown; review `docs/LAUNCH.md` when ready to push and announce on GitHub/LinkedIn/HN.
+
+
+## 2026-12-22 — Career Operating System Upgrade (Phases A–D)
+- **What changed:**
+  - **Phase A — Career DNA:** Extended `User.ts` with backward-compatible `careerDna` (`experience`, `projects`, `achievements`, `education`, `certifications`, `careerGoals`, `preferredRegions`, `workAuthorization`), added `GET`/`PATCH /api/profile/career-dna` with completeness scoring & Zod validation, created `/dashboard/career-dna`, and added `server/tests/career-dna.test.ts`.
+  - **Phase B — Smart Application Management:** Extended `Application.ts` with `recruiterName`, `recruiterEmail`, `reminderNote`, `interviewScheduledAt`, and `followUpDraft`; added `GET /api/tracker/reminders` and `POST /api/tracker/:id/follow-up` (grounded zero-key follow-up draft via `generateCoverLetterOrFollowUp`).
+  - **Phase C — Resume Version Manager:** Added `ResumeVersion.ts` (strict `userId` isolation, max 25 versions/user for Atlas M0), `GET/POST/DELETE /api/resumes` & `POST /api/resumes/tailor/:jobId` (grounded CV diff snapshots with `[chunkId]` citations), cascade deletion in `deleteUserAccount`, `/dashboard/resumes` UI (copy/export Markdown), and `server/tests/tracker-resumes.test.ts`.
+  - **Phase D — Market Intelligence, Career Gap Predictor & Command Palette:** Upgraded `GET /api/jobs/insights` with `topCompanies`, `byRegion`, and `careerGaps` (comparing verified Career DNA skills against live market demand), added Career Gap Predictor & Active Hiring Companies cards to `/dashboard/insights`, and built the keyboard-accessible `Cmd/Ctrl+K` `CommandPalette` mounted in `DashboardShell`.
+- **Verification:** `npm run lint` (`0` errors), `npm run typecheck` (`0` errors), `npm test` (**86/86** passing — 71 server + 15 client), `npm run build` (**35/35** Next.js routes + Express server build).
+- **New env vars:** None.
+- **Next task:** Push commits `348fa9a` and this Career OS commit to GitHub & Vercel once approved by user, then optionally continue UI polish (Phase 2/3 enhancements).

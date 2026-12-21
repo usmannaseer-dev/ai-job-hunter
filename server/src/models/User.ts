@@ -9,6 +9,37 @@ export interface IPersonalAiKey {
   updatedAt: Date;
 }
 
+export interface ICareerExperience {
+  company: string;
+  role: string;
+  period: string;
+  highlights: string[];
+}
+
+export interface ICareerProject {
+  name: string;
+  summary: string;
+  techStack: string[];
+  url?: string;
+}
+
+export interface ICareerEducation {
+  institution: string;
+  degree: string;
+  year?: string;
+}
+
+export interface ICareerDna {
+  experience: ICareerExperience[];
+  projects: ICareerProject[];
+  achievements: string[];
+  education: ICareerEducation[];
+  certifications: string[];
+  careerGoals: string;
+  preferredRegions: string[];
+  workAuthorization: string;
+}
+
 export interface IUser extends Document {
   email: string;
   passwordHash: string;
@@ -22,6 +53,7 @@ export interface IUser extends Document {
   remoteOnly: boolean;
   resumeText: string;
   resumeFileName?: string;
+  careerDna?: ICareerDna;
   alertEmailEnabled: boolean;
   alertMinScore: number;
   encryptedGeminiApiKey?: string;
@@ -57,6 +89,57 @@ const userSchema = new Schema<IUser>(
     remoteOnly: { type: Boolean, default: true },
     resumeText: { type: String, default: "" },
     resumeFileName: { type: String },
+    careerDna: {
+      type: {
+        experience: {
+          type: [
+            {
+              company: { type: String, required: true, maxlength: 120 },
+              role: { type: String, required: true, maxlength: 120 },
+              period: { type: String, default: "", maxlength: 60 },
+              highlights: { type: [String], default: [] },
+            },
+          ],
+          default: [],
+        },
+        projects: {
+          type: [
+            {
+              name: { type: String, required: true, maxlength: 120 },
+              summary: { type: String, default: "", maxlength: 500 },
+              techStack: { type: [String], default: [] },
+              url: { type: String, maxlength: 300 },
+            },
+          ],
+          default: [],
+        },
+        achievements: { type: [String], default: [] },
+        education: {
+          type: [
+            {
+              institution: { type: String, required: true, maxlength: 160 },
+              degree: { type: String, required: true, maxlength: 160 },
+              year: { type: String, maxlength: 20 },
+            },
+          ],
+          default: [],
+        },
+        certifications: { type: [String], default: [] },
+        careerGoals: { type: String, default: "", maxlength: 1000 },
+        preferredRegions: { type: [String], default: ["Worldwide"] },
+        workAuthorization: { type: String, default: "", maxlength: 200 },
+      },
+      default: () => ({
+        experience: [],
+        projects: [],
+        achievements: [],
+        education: [],
+        certifications: [],
+        careerGoals: "",
+        preferredRegions: ["Worldwide"],
+        workAuthorization: "",
+      }),
+    },
     alertEmailEnabled: { type: Boolean, default: false },
     alertMinScore: { type: Number, default: 75, min: 0, max: 100 },
     encryptedGeminiApiKey: { type: String },

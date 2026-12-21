@@ -3,6 +3,8 @@
 import {
   BarChart3,
   Briefcase,
+  Dna,
+  FileStack,
   Kanban,
   LayoutDashboard,
   LogOut,
@@ -15,6 +17,7 @@ import {
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
+import { CommandPalette } from "@/components/layout/CommandPalette";
 import { CvConsentBanner } from "@/components/privacy/CvConsentBanner";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
@@ -22,7 +25,9 @@ import { cn } from "@/lib/utils";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Overview", icon: LayoutDashboard },
+  { href: "/dashboard/career-dna", label: "Career DNA", icon: Dna },
   { href: "/dashboard/jobs", label: "Job Feed", icon: Briefcase },
+  { href: "/dashboard/resumes", label: "Resume Manager", icon: FileStack },
   { href: "/dashboard/tracker", label: "Tracker", icon: Kanban },
   { href: "/dashboard/insights", label: "Market Insights", icon: BarChart3 },
   { href: "/dashboard/ai-studio", label: "AI Career Studio", icon: Sparkles },
@@ -54,12 +59,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="flex min-h-screen bg-[#fafaf9] text-slate-900">
       <aside className="flex w-64 flex-col border-r border-slate-200 bg-white p-4">
-        <Link href="/dashboard" className="mb-6 flex items-center gap-2.5 px-2">
+        <Link href="/dashboard" className="mb-4 flex items-center gap-2.5 px-2">
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white">
             <Radar className="h-4 w-4" />
           </span>
           <span className="text-base font-bold tracking-tight text-slate-900">AI Job Hunter</span>
         </Link>
+
+        <CommandPalette />
 
         <nav className="flex-1 space-y-1">
           {NAV_ITEMS.map((item) => {

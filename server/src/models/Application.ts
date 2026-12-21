@@ -23,6 +23,11 @@ export interface IApplication extends Document {
   notes: string;
   coverLetter?: string;
   interviewPrep?: InterviewPrepBrief;
+  recruiterName?: string;
+  recruiterEmail?: string;
+  reminderNote?: string;
+  interviewScheduledAt?: Date;
+  followUpDraft?: string;
   appliedAt?: Date;
   nextFollowUpAt?: Date;
   createdAt: Date;
@@ -53,6 +58,11 @@ const applicationSchema = new Schema<IApplication>(
     notes: { type: String, default: "" },
     coverLetter: { type: String },
     interviewPrep: { type: interviewPrepSchema },
+    recruiterName: { type: String, maxlength: 120 },
+    recruiterEmail: { type: String, maxlength: 160 },
+    reminderNote: { type: String, maxlength: 500 },
+    interviewScheduledAt: { type: Date },
+    followUpDraft: { type: String, maxlength: 4000 },
     appliedAt: { type: Date },
     nextFollowUpAt: { type: Date },
   },

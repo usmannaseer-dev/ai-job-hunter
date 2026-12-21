@@ -120,8 +120,8 @@ export const importUrl = asyncHandler(async (req: Request, res: Response) => {
   });
 });
 
-export const getInsights = asyncHandler(async (_req: Request, res: Response) => {
-  const [totalJobs, bySource, topTags, salaryStats] = await Promise.all([
+export const getInsights = asyncHandler(async (req: Request, res: Response) => {
+  const [totalJobs, bySource, topTags, salaryStats, topCompanies, byRegion] = await Promise.all([
     Job.countDocuments({}),
     Job.aggregate<{ _id: string; count: number }>([
       { $group: { _id: "$source", count: { $sum: 1 } } },
@@ -131,7 +131,7 @@ export const getInsights = asyncHandler(async (_req: Request, res: Response) => 
       { $unwind: "$tags" },
       { $group: { _id: { $toLower: "$tags" }, count: { $sum: 1 } } },
       { $sort: { count: -1 } },
-      { $limit: 10 },
+      { $limit: 15 },
     ]),
     Job.aggregate<{ avgMin: number; avgMax: number; countWithSalary: number }>([
       { $match: { salaryMin: { $gt: 0 } } },
@@ -144,12 +144,41 @@ export const getInsights = asyncHandler(async (_req: Request, res: Response) => 
         },
       },
     ]),
+    Job.aggregate<{ _id: string; count: number }>([
+      { $match: { company: { $exists: true, $ne: "" } } },
+      { $group: { _id: "$company", count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+      { $limit: 8 },
+    ]),
+    Job.aggregate<{ _id: string; count: number }>([
+      { $group: { _id: { $ifNull: ["$remoteRegion", "Worldwide"] }, count: { $sum: 1 } } },
+      { $sort: { count: -1 } },
+    ]),
   ]);
+
+  const userSkills = new Set<string>(
+    [
+      ...(req.user?.skills ?? []),
+      ...(req.user?.careerDna?.projects ?? []).flatMap((p) => p.techStack ?? []),
+    ].map((s) => s.toLowerCase())
+  );
+
+  const careerGaps = topTags
+    .filter((t) => t._id && !userSkills.has(t._id.toLowerCase()))
+    .slice(0, 6)
+    .map((t, index) => ({
+      skill: t._id,
+      demandCount: t.count,
+      priority: index < 2 ? ("high" as const) : index < 4 ? ("medium" as const) : ("low" as const),
+    }));
 
   res.json({
     totalJobs,
     bySource: bySource.map((s) => ({ source: s._id, count: s.count })),
-    topSkills: topTags.map((t) => ({ skill: t._id, count: t.count })),
+    topSkills: topTags.slice(0, 10).map((t) => ({ skill: t._id, count: t.count })),
+    topCompanies: topCompanies.map((c) => ({ company: c._id, count: c.count })),
+    byRegion: byRegion.map((r) => ({ region: r._id, count: r.count })),
+    careerGaps,
     salary: {
       avgMinUsd: Math.round(salaryStats[0]?.avgMin ?? 0),
       avgMaxUsd: Math.round(salaryStats[0]?.avgMax ?? 0),

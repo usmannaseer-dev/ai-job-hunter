@@ -8,6 +8,7 @@ import contactRoutes from "./contact.routes.js";
 import jobsRoutes from "./jobs.routes.js";
 import matchRoutes from "./match.routes.js";
 import profileRoutes from "./profile.routes.js";
+import resumesRoutes from "./resumes.routes.js";
 import scanRoutes from "./scan.routes.js";
 import trackerRoutes from "./tracker.routes.js";
 
@@ -27,6 +28,7 @@ router.use("/admin", adminRoutes);
 router.use("/ai-tools", aiFeaturesRoutes);
 router.use("/auth", authRoutes);
 router.use("/profile", profileRoutes);
+router.use("/resumes", resumesRoutes);
 router.use("/jobs", jobsRoutes);
 router.use("/scan", scanRoutes);
 router.use("/match", matchRoutes);

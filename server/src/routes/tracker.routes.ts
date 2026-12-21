@@ -20,6 +20,11 @@ const updateSchema = z.object({
   status: statusEnum.optional(),
   notes: z.string().max(4000).optional(),
   coverLetter: z.string().max(8000).optional(),
+  recruiterName: z.string().trim().max(120).optional(),
+  recruiterEmail: z.string().trim().email().max(160).optional().or(z.literal("")),
+  reminderNote: z.string().trim().max(500).optional(),
+  interviewScheduledAt: z.string().nullable().optional(),
+  followUpDraft: z.string().max(4000).optional(),
   nextFollowUpAt: z.string().nullable().optional(),
 });
 
@@ -27,11 +32,17 @@ const router = Router();
 
 router.use(authenticate);
 router.get("/", trackerController.listApplications);
+router.get("/reminders", trackerController.listReminders);
 router.post("/", validate({ body: createSchema }), trackerController.createApplication);
 router.patch(
   "/:id",
   validate({ params: idParamSchema, body: updateSchema }),
   trackerController.updateApplication
+);
+router.post(
+  "/:id/follow-up",
+  validate({ params: idParamSchema }),
+  trackerController.generateFollowUpDraft
 );
 router.delete("/:id", validate({ params: idParamSchema }), trackerController.deleteApplication);
 

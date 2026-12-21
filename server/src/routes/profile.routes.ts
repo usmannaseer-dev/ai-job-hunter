@@ -53,11 +53,57 @@ const personalKeyBodySchema = z.object({
   apiKey: z.string().trim().min(8).max(256),
 });
 
+const careerDnaSchema = z.object({
+  experience: z
+    .array(
+      z.object({
+        company: z.string().trim().min(1).max(120),
+        role: z.string().trim().min(1).max(120),
+        period: z.string().trim().max(60).default(""),
+        highlights: z.array(z.string().trim().min(1).max(300)).max(8).default([]),
+      })
+    )
+    .max(15)
+    .optional(),
+  projects: z
+    .array(
+      z.object({
+        name: z.string().trim().min(1).max(120),
+        summary: z.string().trim().max(500).default(""),
+        techStack: z.array(z.string().trim().min(1).max(50)).max(15).default([]),
+        url: z.string().trim().url().max(300).optional().or(z.literal("")),
+      })
+    )
+    .max(15)
+    .optional(),
+  achievements: z.array(z.string().trim().min(1).max(300)).max(20).optional(),
+  education: z
+    .array(
+      z.object({
+        institution: z.string().trim().min(1).max(160),
+        degree: z.string().trim().min(1).max(160),
+        year: z.string().trim().max(20).optional(),
+      })
+    )
+    .max(8)
+    .optional(),
+  certifications: z.array(z.string().trim().min(1).max(160)).max(20).optional(),
+  careerGoals: z.string().trim().max(1000).optional(),
+  preferredRegions: z.array(z.enum(["Worldwide", "US", "EMEA", "APAC"])).max(4).optional(),
+  workAuthorization: z.string().trim().max(200).optional(),
+});
+
 const router = Router();
 
 router.use(authenticate);
 router.get("/", profileController.getProfile);
 router.patch("/", validate({ body: updateProfileSchema }), profileController.updateProfile);
+router.get("/career-dna", profileController.getCareerDna);
+router.patch(
+  "/career-dna",
+  validate({ body: careerDnaSchema }),
+  profileController.updateCareerDna
+);
 router.put(
   "/ai-keys/:providerId",
   validate({ params: personalKeyParamSchema, body: personalKeyBodySchema }),

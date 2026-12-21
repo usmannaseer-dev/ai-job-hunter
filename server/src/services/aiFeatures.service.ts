@@ -451,3 +451,67 @@ export async function getUserApplicationAnalytics(userId: string) {
     ],
   };
 }
+
+
+/**
+ * Priority 3: Company Intelligence grounded in real collected job listings (zero-key).
+ */
+export async function getCompanyIntelligence(companyName: string) {
+  const escaped = companyName.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const jobs = await Job.find({ company: { $regex: escaped, $options: "i" } })
+    .sort({ postedAt: -1 })
+    .limit(25)
+    .lean();
+
+  const tagCounts = new Map<string, number>();
+  const regions = new Set<string>();
+  const salaries: number[] = [];
+
+  for (const job of jobs) {
+    regions.add(job.remoteRegion ?? "Worldwide");
+    if (job.salaryMax && job.salaryMax > 0) salaries.push(job.salaryMax);
+    else if (job.salaryMin && job.salaryMin > 0) salaries.push(job.salaryMin);
+
+    const detected = new Set([
+      ...(job.tags ?? []),
+      ...extractSkillsFromText(`${job.title} ${job.description}`),
+    ]);
+    for (const tag of detected) {
+      tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+    }
+  }
+
+  const topTechStack = Array.from(tagCounts.entries())
+    .sort((a, b) => b[1] - a[1])
+    .slice(0, 8)
+    .map(([skill, count]) => ({ skill, count }));
+
+  const avgSalaryUsd =
+    salaries.length > 0
+      ? Math.round(salaries.reduce((a, b) => a + b, 0) / salaries.length)
+      : null;
+
+  return {
+    company: jobs[0]?.company ?? companyName.trim(),
+    openRolesCount: jobs.length,
+    remoteRegions: Array.from(regions),
+    avgSalaryUsd,
+    topTechStack,
+    recentRoles: jobs.slice(0, 5).map((j) => ({
+      id: String(j._id),
+      title: j.title,
+      remoteRegion: j.remoteRegion ?? "Worldwide",
+      salaryText: j.salaryText ?? null,
+    })),
+    interviewFocus:
+      topTechStack.length > 0
+        ? [
+            `Deep-dive technical questions around ${topTechStack.slice(0, 3).map((t) => t.skill).join(", ")}`,
+            "Architecture trade-offs and production debugging scenarios",
+            "Async remote collaboration and ownership examples (STAR format)",
+          ]
+        : [
+            "No indexed listings found for this company yet — run a job scan or import a job URL first.",
+          ],
+  };
+}

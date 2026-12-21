@@ -38,6 +38,10 @@ const roadmapSchema = z.object({
   weeklyHours: z.number().int().min(2).max(40).optional(),
 });
 
+const companyIntelSchema = z.object({
+  company: z.string().trim().min(2).max(120),
+});
+
 const router = Router();
 
 router.use(authenticate);
@@ -77,6 +81,12 @@ router.post(
   aiRateLimiter,
   validate({ body: roadmapSchema }),
   aiFeaturesController.skillRoadmap
+);
+router.post(
+  "/company-intel",
+  aiRateLimiter,
+  validate({ body: companyIntelSchema }),
+  aiFeaturesController.companyIntel
 );
 
 export default router;

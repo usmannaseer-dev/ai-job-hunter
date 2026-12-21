@@ -6,6 +6,7 @@ import {
   evaluateMockInterviewAnswer,
   generateCoverLetterOrFollowUp,
   generateGroundedResumeDiff,
+  getCompanyIntelligence,
   getUserApplicationAnalytics,
 } from "../services/aiFeatures.service.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
@@ -76,5 +77,11 @@ export const skillRoadmap = asyncHandler(async (req: Request, res: Response) => 
 export const applicationAnalytics = asyncHandler(async (req: Request, res: Response) => {
   if (!req.user) throw new HttpError(401, "Authentication required");
   const result = await getUserApplicationAnalytics(String(req.user._id));
+  res.json(result);
+});
+
+export const companyIntel = asyncHandler(async (req: Request, res: Response) => {
+  if (!req.user) throw new HttpError(401, "Authentication required");
+  const result = await getCompanyIntelligence(req.body.company as string);
   res.json(result);
 });

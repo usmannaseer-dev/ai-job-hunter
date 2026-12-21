@@ -1,6 +1,6 @@
 "use client";
 
-import { Briefcase, DollarSign, RefreshCw, Sparkles, Target } from "lucide-react";
+import { Bell, Briefcase, CheckCircle2, Circle, DollarSign, RefreshCw, Sparkles, Target } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
@@ -9,21 +9,35 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { apiFetch } from "@/lib/api";
 import type { ApplicationDTO, MarketInsightsDTO, MatchScoreDTO } from "@/types";
 
+interface ReminderItem {
+  id: string;
+  job?: { title?: string; company?: string };
+  status: string;
+  reminderNote: string;
+  nextFollowUpAt: string | null;
+}
+
 export default function DashboardOverviewPage() {
   const [insights, setInsights] = useState<MarketInsightsDTO | null>(null);
   const [matches, setMatches] = useState<MatchScoreDTO[]>([]);
   const [apps, setApps] = useState<ApplicationDTO[]>([]);
+  const [reminders, setReminders] = useState<ReminderItem[]>([]);
+  const [onboardingDismissed, setOnboardingDismissed] = useState(false);
   const [scanning, setScanning] = useState(false);
 
   const loadAll = async () => {
-    const [ins, m, tr] = await Promise.all([
+    const [ins, m, tr, rem] = await Promise.all([
       apiFetch<MarketInsightsDTO>("/jobs/insights"),
       apiFetch<{ matches: MatchScoreDTO[] }>("/match"),
       apiFetch<{ applications: ApplicationDTO[] }>("/tracker"),
+      apiFetch<{ reminders: ReminderItem[] }>("/tracker/reminders").catch(() => ({
+        reminders: [],
+      })),
     ]);
     setInsights(ins);
     setMatches(m.matches);
     setApps(tr.applications);
+    setReminders(rem.reminders);
   };
 
   useEffect(() => {
@@ -92,6 +106,97 @@ export default function DashboardOverviewPage() {
           </p>
         </Card>
       </div>
+
+      {!onboardingDismissed && (
+        <Card className="p-5">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-3">
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">Guided Career OS Setup (3 Steps)</h2>
+              <p className="text-xs text-slate-500">
+                Complete these steps to unlock personalized matching, gap analysis, and grounded CV diffs.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setOnboardingDismissed(true)}
+              className="text-xs font-medium text-slate-500 hover:underline cursor-pointer"
+            >
+              Dismiss
+            </button>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-3 text-xs">
+            <Link
+              href="/dashboard/career-dna"
+              className="flex items-center gap-2 rounded-xl border border-slate-200 p-3 hover:border-indigo-300"
+            >
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-indigo-600" />
+              <span>
+                <strong>1. Career DNA &amp; CV</strong> — Add verified skills &amp; experience
+              </span>
+            </Link>
+            <Link
+              href="/dashboard/jobs"
+              className="flex items-center gap-2 rounded-xl border border-slate-200 p-3 hover:border-indigo-300"
+            >
+              {(insights?.totalJobs ?? 0) > 0 ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+              ) : (
+                <Circle className="h-4 w-4 shrink-0 text-slate-400" />
+              )}
+              <span>
+                <strong>2. Discover Roles</strong> — {insights?.totalJobs ?? 0} jobs indexed
+              </span>
+            </Link>
+            <Link
+              href="/dashboard/tracker"
+              className="flex items-center gap-2 rounded-xl border border-slate-200 p-3 hover:border-indigo-300"
+            >
+              {apps.length > 0 ? (
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
+              ) : (
+                <Circle className="h-4 w-4 shrink-0 text-slate-400" />
+              )}
+              <span>
+                <strong>3. Track &amp; Prep</strong> — {apps.length} applications tracked
+              </span>
+            </Link>
+          </div>
+        </Card>
+      )}
+
+      {reminders.length > 0 && (
+        <Card className="p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+              <Bell className="h-4 w-4 text-indigo-600" />
+              Upcoming Follow-Up Reminders
+            </h2>
+            <Link href="/dashboard/tracker" className="text-xs font-semibold text-indigo-600 hover:underline">
+              Open Tracker →
+            </Link>
+          </div>
+          <div className="grid gap-2 sm:grid-cols-2">
+            {reminders.slice(0, 4).map((r) => (
+              <div
+                key={r.id}
+                className="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 text-xs"
+              >
+                <div className="min-w-0 pr-2">
+                  <p className="truncate font-semibold text-slate-900">
+                    {r.job?.title ?? "Role"} · {r.job?.company ?? ""}
+                  </p>
+                  <p className="truncate text-slate-500">{r.reminderNote || "Follow-up scheduled"}</p>
+                </div>
+                {r.nextFollowUpAt && (
+                  <Badge variant="secondary">
+                    {new Date(r.nextFollowUpAt).toLocaleDateString()}
+                  </Badge>
+                )}
+              </div>
+            ))}
+          </div>
+        </Card>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>

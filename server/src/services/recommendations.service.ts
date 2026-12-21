@@ -5,8 +5,16 @@ import type { IUser } from "../models/User.js";
 import { toJobView, type JobView } from "../views/job.view.js";
 import { extractSkillsFromText } from "./resume.service.js";
 
+export interface MatchScoreBreakdown {
+  skillsScore: number;
+  roleScore: number;
+  locationScore: number;
+  salaryScore: number;
+}
+
 export interface ProfileMatchResult {
   score: number;
+  breakdown: MatchScoreBreakdown;
   matchedSkills: string[];
   missingSkills: string[];
   reasons: string[];
@@ -15,19 +23,28 @@ export interface ProfileMatchResult {
 export interface JobRecommendation extends JobView {
   recommendationScore: number;
   aiMatchScore: number | null;
+  breakdown: MatchScoreBreakdown;
   matchedSkills: string[];
   missingSkills: string[];
   reasons: string[];
 }
 
 /**
- * Deterministic, zero-key profile matcher combining skills, target role, remote fit, and salary.
+ * Deterministic, zero-key explainable profile matcher combining Career DNA skills,
+ * target role alignment, remote/region fit, and salary eligibility.
  */
 export function computeProfileMatch(
-  user: Pick<IUser, "skills" | "targetRoles" | "headline" | "remoteOnly" | "minSalaryUsd">,
-  job: Pick<IJob, "title" | "tags" | "description" | "isRemote" | "salaryMin" | "salaryMax">
+  user: Pick<
+    IUser,
+    "skills" | "targetRoles" | "headline" | "remoteOnly" | "minSalaryUsd" | "careerDna"
+  >,
+  job: Pick<
+    IJob,
+    "title" | "tags" | "description" | "isRemote" | "remoteRegion" | "salaryMin" | "salaryMax"
+  >
 ): ProfileMatchResult {
-  const userSkillsLower = new Set(user.skills.map((s) => s.toLowerCase()));
+  const dnaSkills = (user.careerDna?.projects ?? []).flatMap((p) => p.techStack ?? []);
+  const userSkillsLower = new Set([...user.skills, ...dnaSkills].map((s) => s.toLowerCase()));
   const jobSkillSet = Array.from(
     new Set([...job.tags, ...extractSkillsFromText(`${job.title} ${job.description}`)])
   );
@@ -47,19 +64,23 @@ export function computeProfileMatch(
     }
   }
 
-  let score = 0;
+  let skillsScore = 0;
+  let roleScore = 0;
+  let locationScore = 0;
+  let salaryScore = 0;
   const reasons: string[] = [];
 
   // 1. Skill overlap (up to 55 pts)
   if (jobSkillSet.length > 0) {
     const overlapRatio = matchedSkills.length / Math.min(jobSkillSet.length, 6);
-    const skillPts = Math.min(55, Math.round(overlapRatio * 55));
-    score += skillPts;
+    skillsScore = Math.min(55, Math.round(overlapRatio * 55));
     if (matchedSkills.length > 0) {
-      reasons.push(`Matches ${matchedSkills.length} profile skills (${matchedSkills.slice(0, 3).join(", ")})`);
+      reasons.push(
+        `Matches ${matchedSkills.length} verified skills (${matchedSkills.slice(0, 3).join(", ")})`
+      );
     }
   } else {
-    score += 20;
+    skillsScore = 20;
   }
 
   // 2. Role / headline alignment (up to 20 pts)
@@ -76,34 +97,42 @@ export function computeProfileMatch(
   );
   const roleHits = roleWords.filter((w) => titleLower.includes(w));
   if (roleHits.length > 0) {
-    const rolePts = Math.min(20, roleHits.length * 7);
-    score += rolePts;
+    roleScore = Math.min(20, roleHits.length * 7);
     reasons.push("Title aligns with your target roles");
   }
 
-  // 3. Remote preference (up to 10 pts)
+  // 3. Remote & region preference (up to 10 pts)
+  const preferredRegions = user.careerDna?.preferredRegions ?? ["Worldwide"];
+  const jobRegion = job.remoteRegion ?? "Worldwide";
   if (job.isRemote) {
-    score += 10;
-    if (user.remoteOnly) reasons.push("Remote-friendly");
+    const regionMatch =
+      preferredRegions.includes("Worldwide") ||
+      jobRegion === "Worldwide" ||
+      preferredRegions.includes(jobRegion);
+    locationScore = regionMatch ? 10 : 6;
+    if (regionMatch) reasons.push(`Remote fit (${jobRegion})`);
   } else if (!user.remoteOnly) {
-    score += 5;
+    locationScore = 5;
   }
 
   // 4. Salary fit (up to 15 pts)
   const jobTopSalary = job.salaryMax ?? job.salaryMin ?? 0;
   if (user.minSalaryUsd > 0 && jobTopSalary > 0) {
     if (jobTopSalary >= user.minSalaryUsd) {
-      score += 15;
+      salaryScore = 15;
       reasons.push(`Meets salary target ($${user.minSalaryUsd.toLocaleString()}+)`);
     } else if (jobTopSalary >= user.minSalaryUsd * 0.85) {
-      score += 7;
+      salaryScore = 7;
     }
   } else {
-    score += 8;
+    salaryScore = 8;
   }
+
+  const score = skillsScore + roleScore + locationScore + salaryScore;
 
   return {
     score: Math.min(100, Math.max(0, Math.round(score))),
+    breakdown: { skillsScore, roleScore, locationScore, salaryScore },
     matchedSkills: matchedSkills.slice(0, 8),
     missingSkills: missingSkills.slice(0, 6),
     reasons,
@@ -143,6 +172,7 @@ export async function getRecommendedJobsForUser(
       ...toJobView(job),
       recommendationScore: blended,
       aiMatchScore,
+      breakdown: profileMatch.breakdown,
       matchedSkills: profileMatch.matchedSkills,
       missingSkills: profileMatch.missingSkills,
       reasons: profileMatch.reasons,

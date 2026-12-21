@@ -119,5 +119,21 @@ describe("Smart Application Tracker (Phase B) & Resume Version Manager (Phase C)
       .set("Cookie", bobCookies)
       .set("x-csrf-token", bobCsrf);
     expect(bobDelete.status).toBe(404);
+
+    // Company intelligence & explainable match breakdown
+    const intelRes = await request(app)
+      .post("/api/ai-tools/company-intel")
+      .set("Cookie", aliceCookies)
+      .set("x-csrf-token", aliceCsrf)
+      .send({ company: "Linear" });
+    expect(intelRes.status).toBe(200);
+    expect(intelRes.body.openRolesCount).toBe(1);
+    expect(intelRes.body.topTechStack.length).toBeGreaterThan(0);
+
+    const recRes = await request(app)
+      .get("/api/jobs/recommendations")
+      .set("Cookie", aliceCookies);
+    expect(recRes.status).toBe(200);
+    expect(recRes.body.recommendations[0].breakdown).toBeDefined();
   });
 });
